@@ -1,6 +1,7 @@
 import { getState, setState } from './state.js';
 import { render, focusHours } from './render.js';
 import { fetchActivities, fetchTodos, addTodo, updateTodo, deleteTodo, fetchWeather, logIn, fetchMe } from './api.js';
+import { saveJSON, loadJSON, removeItem } from './storage.js';
 
 const timeframeGroup = document.querySelector('.profile__timeframes');
 const grid = document.querySelector('#activity-grid');
@@ -21,6 +22,8 @@ const logoutButton = document.querySelector('#logout');
 let accessToken = null;
 
 const TIMEFRAMES = ['daily', 'weekly', 'monthly'];
+const PREFS_KEY = 'prefs'; // localStorage: { timeframe }
+const DRAFT_KEY = 'task-draft'; // sessionStorage: the unfinished "add a task" text
 
 // Change the state, then redraw everything from it. The only way the screen changes.
 function update(changes, reason) {
@@ -35,6 +38,18 @@ function handleTimeframeClick(event) {
   const button = event.target.closest('[data-timeframe]');
   if (!button) return;
   update({ timeframe: button.dataset.timeframe }, `clicked ${button.textContent}`);
+  saveTimeframe();
+}
+
+// Remember the current timeframe in localStorage, so it survives a refresh.
+function saveTimeframe() {
+  saveJSON(localStorage, PREFS_KEY, { timeframe: getState().timeframe });
+}
+
+// The timeframe saved last time, or weekly if there isn't a valid one.
+function loadSavedTimeframe() {
+  const prefs = loadJSON(localStorage, PREFS_KEY, {});
+  return TIMEFRAMES.includes(prefs.timeframe) ? prefs.timeframe : 'weekly';
 }
 
 /* ---------- Add activity ---------- */
@@ -56,6 +71,7 @@ function handleAddSubmit(event) {
     { activities: [...getState().activities, activity], timeframe: fields.timeframe, formErrors: {} },
     `added ${activity.title}`,
   );
+  saveTimeframe();
   addForm.reset();
 }
 
@@ -190,9 +206,21 @@ async function handleTaskSubmit(event) {
     const task = { ...todo, id: localTaskId(todo.id), isLocal: true };
     update({ tasks: [...getState().tasks, task], isAddingTask: false }, `added task #${task.id}`);
     input.value = '';
+    removeItem(sessionStorage, DRAFT_KEY);
   } catch (error) {
     update({ isAddingTask: false, taskNotice: `couldn't add the task (${error.message})` }, 'add task failed');
   }
+}
+
+// Save the unfinished task text on every keystroke, for this tab only.
+// The draft is not in state on purpose: then every keystroke would re-render the page.
+function handleTaskInput(event) {
+  saveJSON(sessionStorage, DRAFT_KEY, event.target.value);
+}
+
+// Put back the draft from before a refresh.
+function restoreTaskDraft() {
+  taskForm.elements.todo.value = loadJSON(sessionStorage, DRAFT_KEY, '');
 }
 
 // DummyJSON gives every new todo the same id (255), because nothing is really saved.
@@ -319,6 +347,8 @@ async function loadActivities() {
 
 // Draw the first screen, then start all three loads at once.
 function start() {
+  setState({ timeframe: loadSavedTimeframe() }, 'timeframe from localStorage');
+  restoreTaskDraft();
   render(getState());
   loadActivities();
   loadTasks();
@@ -331,6 +361,7 @@ grid.addEventListener('click', handleGridClick);
 grid.addEventListener('keydown', handleGridKeydown);
 grid.addEventListener('focusout', handleGridFocusout);
 taskForm.addEventListener('submit', handleTaskSubmit);
+taskForm.elements.todo.addEventListener('input', handleTaskInput);
 taskList.addEventListener('click', handleTaskClick);
 tasksPanel.addEventListener('click', handleTasksPanelClick);
 weatherPanel.addEventListener('click', handleWeatherClick);
