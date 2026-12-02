@@ -8,6 +8,16 @@ let state = {
   activities: [],
   editingId: null, // the activity whose hours are being edited, if any
   formErrors: {}, // problems with the "Add activity" form, by field name
+
+  tasks: [],
+  tasksStatus: 'loading', // 'loading' | 'ready' | 'error'
+  tasksError: '',
+  busyTaskIds: [], // tasks waiting for the server to answer
+  isAddingTask: false,
+  taskNotice: '', // a one-line message under the list, e.g. a failed toggle
+
+  weather: { status: 'loading', temperature: null, label: '', time: '', error: '' },
+  session: { status: 'out', firstName: '', image: '', error: '' }, // the token is NOT here: see app.js
 };
 
 // Return the current state. Treat it as read-only: change it with setState().

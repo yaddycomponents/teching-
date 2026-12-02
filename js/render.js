@@ -10,6 +10,15 @@ const profileName = document.querySelector('.profile__name');
 const command = document.querySelector('.prompt__command');
 const renderLog = document.querySelector('.render-log');
 const addForm = document.querySelector('#add-form');
+const tasksState = document.querySelector('.tasks__state');
+const taskList = document.querySelector('#task-list');
+const tasksNotice = document.querySelector('.tasks__notice');
+const taskForm = document.querySelector('#task-form');
+const taskTemplate = document.querySelector('#task-row');
+const weatherBox = document.querySelector('.weather');
+const loginForm = document.querySelector('#login-form');
+const greeting = document.querySelector('.greeting');
+const sessionBadge = document.querySelector('.session__badge');
 
 const PREVIOUS_LABELS = {
   daily: 'Yesterday',
@@ -31,6 +40,9 @@ export function render(state) {
   renderTimeframeButtons(state.timeframe);
   renderGrid(state);
   renderFormErrors(state.formErrors);
+  renderTasks(state);
+  renderWeather(state.weather);
+  renderSession(state.session);
   const duration = performance.now() - startedAt;
 
   renderLogLine(state.activities.length, duration);
@@ -192,6 +204,133 @@ function renderFormErrors(formErrors) {
     document.querySelector(`#add-${name}-error`).textContent = error ? `✗ ${error}` : '';
     addForm.elements[name].toggleAttribute('aria-invalid', Boolean(error));
   }
+}
+
+/* ---------- Today's tasks ---------- */
+
+// Draw the tasks panel: loading, error or empty message, or the list.
+function renderTasks(state) {
+  const focused = rememberTaskFocus();
+  tasksState.replaceChildren();
+  taskList.replaceChildren();
+
+  if (state.tasksStatus === 'loading') {
+    tasksState.append(loadingRows(), message('GET /todos?limit=5&delay=1500 … waiting for the server'));
+  } else if (state.tasksStatus === 'error') {
+    tasksState.append(message(`✗ ${state.tasksError}`, 'is-error'), retryButton('retry-tasks', '↻ retry'));
+  } else if (state.tasks.length === 0) {
+    tasksState.append(message('No tasks for today'), retryButton('retry-tasks', '↻ reload from server'));
+  } else {
+    taskList.replaceChildren(...state.tasks.map((task) => createTaskRow(task, state.busyTaskIds.includes(task.id))));
+  }
+
+  tasksNotice.textContent = state.taskNotice ? `✗ ${state.taskNotice}` : '';
+  const addButton = taskForm.querySelector('button');
+  addButton.disabled = state.isAddingTask;
+  addButton.textContent = state.isAddingTask ? 'adding…' : '▶ add';
+  restoreTaskFocus(focused);
+}
+
+// Copy the task <template> and fill it in for one todo.
+function createTaskRow(task, isBusy) {
+  const row = taskTemplate.content.firstElementChild.cloneNode(true);
+  row.dataset.taskId = task.id;
+  row.classList.toggle('is-done', task.completed);
+  row.classList.toggle('is-busy', isBusy);
+  row.setAttribute('aria-busy', String(isBusy));
+  row.querySelector('.task__text').textContent = task.todo;
+  row.querySelector('.task__local').hidden = !task.isLocal;
+
+  const check = row.querySelector('.task__check');
+  check.setAttribute('aria-pressed', String(task.completed));
+  check.setAttribute('aria-label', `Done: ${task.todo}`);
+  row.querySelector('.task__delete').setAttribute('aria-label', `Delete task: ${task.todo}`);
+  return row;
+}
+
+// Three shimmering placeholder rows while the tasks load.
+function loadingRows() {
+  const rows = document.createElement('div');
+  rows.className = 'skeleton';
+  rows.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 3; i++) rows.append(span('skeleton__row', ''));
+  return rows;
+}
+
+// Which task button had focus before the list was rebuilt?
+function rememberTaskFocus() {
+  const active = document.activeElement;
+  const row = active?.closest?.('[data-task-id]');
+  return row ? { id: row.dataset.taskId, action: active.dataset.action } : null;
+}
+
+// Put focus back on the same button in the rebuilt list, if it's still there.
+function restoreTaskFocus(focused) {
+  if (!focused) return;
+  taskList.querySelector(`[data-task-id="${focused.id}"] [data-action="${focused.action}"]`)?.focus();
+}
+
+/* ---------- Weather ---------- */
+
+// Draw Chennai's weather: loading, error, or temperature and label.
+function renderWeather(weather) {
+  const refresh = weatherBox.closest('.panel').querySelector('[data-action="refresh-weather"]');
+  refresh.disabled = weather.status === 'loading';
+
+  if (weather.status === 'loading' && weather.temperature === null) {
+    weatherBox.replaceChildren(message('GET api.open-meteo.com …'));
+    return;
+  }
+  if (weather.status === 'error' && weather.temperature === null) {
+    weatherBox.replaceChildren(message(`✗ ${weather.error}`, 'is-error'), retryButton('refresh-weather', '↻ retry'));
+    return;
+  }
+
+  const reading = document.createElement('div');
+  reading.className = `weather__reading ${weather.status === 'loading' ? 'is-stale' : ''}`.trim();
+  reading.append(
+    span('weather__temp', `${Math.round(weather.temperature)}`),
+    span('weather__unit', '°C'),
+    span('weather__label', weather.label),
+  );
+  const time = span('weather__time', weather.status === 'error' ? `✗ refresh failed · showing ${toClock(weather.time)} UTC` : `updated ${toClock(weather.time)} UTC`);
+  weatherBox.replaceChildren(reading, time);
+}
+
+// "2026-12-02T05:15" → "05:15".
+function toClock(isoTime) {
+  return isoTime.slice(11, 16);
+}
+
+/* ---------- Session ---------- */
+
+// Show the login form, or the greeting once logged in.
+function renderSession(session) {
+  const isIn = session.status === 'in';
+  loginForm.hidden = isIn;
+  greeting.hidden = !isIn;
+  sessionBadge.textContent = isIn ? '● signed in' : '○ signed out';
+  sessionBadge.classList.toggle('is-in', isIn);
+
+  const submit = loginForm.querySelector('button');
+  submit.disabled = session.status === 'loading';
+  submit.textContent = session.status === 'loading' ? 'logging in…' : '▶ log in';
+  loginForm.querySelector('.login__error').textContent = session.error ? `✗ ${session.error}` : '';
+
+  if (isIn) {
+    greeting.querySelector('.greeting__hello').textContent = `hi, ${session.firstName} 👋`;
+    greeting.querySelector('.greeting__avatar').src = session.image;
+  }
+}
+
+// A small soft button that the app's click listeners recognise by data-action.
+function retryButton(action, text) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn-soft';
+  button.dataset.action = action;
+  button.textContent = text;
+  return button;
 }
 
 // Write the line under the grid: how many cards render() drew and how fast.

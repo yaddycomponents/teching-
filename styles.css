@@ -833,6 +833,438 @@ select {
   transform: translateY(1px);
 }
 
+/* --------------------------------------------------------------------------
+   03 // today — tasks, weather and session panels
+   -------------------------------------------------------------------------- */
+
+.today {
+  margin-top: 56px;
+}
+
+.today__grid {
+  display: grid;
+  gap: var(--gap);
+  margin-top: 18px;
+}
+
+.today__side {
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  .today__grid {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+/* A panel is a card with a title bar, like a DevTools pane. */
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.95);
+  overflow: hidden;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.panel__title {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.panel__caret {
+  margin-right: 4px;
+  color: var(--accent);
+}
+
+.panel__dim,
+.panel__meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.panel__foot {
+  padding: 10px 16px;
+  border-top: 1px dashed var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.panel__foot a {
+  color: var(--built-bright);
+}
+
+.panel .grid__message {
+  display: block;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+}
+
+/* A quiet secondary button: the "soft" look, a flat tint with no outline. */
+.btn-soft {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: rgb(232 163 61 / 0.13);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.14s;
+}
+
+.btn-soft:hover {
+  background: rgb(232 163 61 / 0.22);
+}
+
+.btn-soft:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.panel .btn-soft[data-action='retry-tasks'],
+.weather .btn-soft {
+  margin: 0 16px 14px;
+}
+
+.btn-classic--small {
+  height: 38px;
+  margin-top: 0;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.btn-classic:disabled {
+  filter: saturate(0.4) brightness(0.8);
+  cursor: progress;
+}
+
+/* --- Tasks --------------------------------------------------------------- */
+
+.task-list {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.task-list:empty {
+  display: none;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  transition: background-color 0.14s, opacity 0.14s;
+  animation: value-in 0.28s var(--ease-out);
+}
+
+.task:hover {
+  background: rgb(232 225 207 / 0.03);
+}
+
+.task.is-busy {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.task.is-busy .task__box {
+  border-color: var(--accent);
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.task__check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  cursor: pointer;
+}
+
+.task__box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0a0e0f;
+}
+
+.task.is-done .task__box {
+  border-color: var(--built-bright);
+  background: var(--built-bright);
+  box-shadow: 0 0 10px rgb(79 140 126 / 0.6);
+}
+
+.task.is-done .task__box::after {
+  content: '✓';
+}
+
+.task__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  color: var(--text);
+}
+
+.task.is-done .task__text {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: rgb(125 138 141 / 0.6);
+}
+
+.task__local {
+  padding: 1px 7px;
+  border-radius: var(--radius-s);
+  background: rgb(154 135 224 / 0.16);
+  color: var(--social);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.task__delete {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.5;
+}
+
+.task:hover .task__delete,
+.task__delete:focus-visible {
+  opacity: 1;
+}
+
+.task__delete:hover {
+  color: var(--error);
+  background: rgb(208 100 79 / 0.16);
+}
+
+.tasks__notice {
+  padding: 0 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--error);
+}
+
+.tasks__notice:not(:empty) {
+  padding-bottom: 10px;
+}
+
+.task-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px dashed var(--border-strong);
+  font-family: var(--font-mono);
+}
+
+.task-form input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.task-form input:focus {
+  border-color: var(--accent-dim);
+  outline: none;
+}
+
+/* Shimmering placeholder rows while the tasks load. */
+.skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 16px 16px 4px;
+}
+
+.skeleton__row {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--surface-2) 25%, #24302f 50%, var(--surface-2) 75%) 0 0 / 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skeleton__row:nth-child(2) {
+  width: 80%;
+}
+
+.skeleton__row:nth-child(3) {
+  width: 60%;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --- Weather ------------------------------------------------------------- */
+
+.weather__reading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 18px 16px 4px;
+  font-family: var(--font-mono);
+  transition: opacity 0.28s;
+}
+
+.weather__reading.is-stale {
+  opacity: 0.4;
+}
+
+.weather__temp {
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text-strong);
+  text-shadow: 0 0 24px rgb(232 163 61 / 0.3);
+}
+
+.weather__unit {
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.weather__label {
+  flex-basis: 100%;
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--text);
+}
+
+.weather__time {
+  display: block;
+  padding: 0 16px 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Session ------------------------------------------------------------- */
+
+.session__badge {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.session__badge.is-in {
+  color: var(--built-bright);
+}
+
+.login {
+  display: grid;
+  gap: 4px 12px;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px;
+  font-family: var(--font-mono);
+}
+
+.login .field {
+  min-width: 0;
+}
+
+.login__error,
+.login .btn-classic {
+  grid-column: 1 / -1;
+}
+
+.login .btn-classic {
+  justify-self: start;
+  margin-top: 0;
+}
+
+.login__error:empty {
+  min-height: 0;
+}
+
+.greeting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+.greeting[hidden],
+.login[hidden] {
+  display: none;
+}
+
+.greeting__avatar {
+  flex: none;
+  border: 1px solid var(--accent-dim);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.greeting > div {
+  flex: 1;
+}
+
+.greeting__hello {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.greeting__note {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

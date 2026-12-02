@@ -626,10 +626,177 @@
   }
 }
 
+/* --- Network ------------------------------------------------------------------ */
+
+.net__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.net__totals {
+  margin: 0;
+  color: var(--teach-muted);
+  font-size: 15px;
+}
+
+.net__table {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.net__row {
+  display: grid;
+  grid-template-columns: 80px minmax(180px, 1fr) 210px 70px 90px 140px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--teach-line);
+  font-size: 15px;
+  animation: teach-row-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.net__row--header {
+  border-bottom-color: var(--teach-line-strong);
+  color: var(--teach-muted);
+  font-size: 13px;
+  animation: none;
+}
+
+.net__method {
+  font-weight: 700;
+}
+
+.net__method--get { color: var(--teach-blue); }
+.net__method--post { color: var(--teach-built); }
+.net__method--put { color: var(--teach-accent); }
+.net__method--delete { color: var(--teach-bad); }
+
+.net__url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.net__host {
+  color: var(--teach-muted);
+}
+
+/* The state badge: loading → success or error, or grey when no request was sent. */
+.net__state {
+  justify-self: start;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.is-loading .net__state {
+  color: var(--teach-accent);
+  background: rgb(232 163 61 / 0.15);
+  animation: pulse-badge 1s ease-in-out infinite;
+}
+
+.is-success .net__state {
+  color: var(--teach-built);
+  background: rgb(79 140 126 / 0.2);
+}
+
+.is-error .net__state,
+.is-error .net__status {
+  color: var(--teach-bad);
+}
+
+.is-error .net__state {
+  background: rgb(224 115 93 / 0.15);
+}
+
+.is-skipped {
+  color: var(--teach-muted);
+}
+
+.is-skipped .net__state {
+  background: rgb(138 150 153 / 0.14);
+}
+
+.net__time,
+.net__size,
+.net__status {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-badge {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* --- Storage ------------------------------------------------------------------ */
+
+.store {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.store__col {
+  padding: 14px 16px;
+  border: 1px solid var(--teach-line);
+  border-radius: 12px;
+  background: var(--teach-panel);
+}
+
+.store__title {
+  font-size: 18px;
+  color: var(--teach-accent);
+}
+
+.store__note {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.store__entry {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px dashed var(--teach-line-strong);
+}
+
+.store__key {
+  color: var(--teach-muted);
+  font-size: 14px;
+}
+
+.store__value {
+  overflow-wrap: anywhere;
+  color: var(--teach-built);
+  font-size: 16px;
+}
+
+.store__entry.is-bad .store__value {
+  color: var(--teach-bad);
+  font-weight: 700;
+}
+
+.store__warn {
+  color: var(--teach-bad);
+  font-size: 13px;
+}
+
+.store__empty {
+  margin: 0;
+  color: var(--teach-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .teach-dock,
   .dom__row,
-  .path__step {
+  .path__step,
+  .net__row,
+  .is-loading .net__state {
     animation: none;
   }
 

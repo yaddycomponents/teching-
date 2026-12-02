@@ -87,6 +87,69 @@
           <button class="btn-classic" type="submit"><span aria-hidden="true">▶</span> run</button>
         </form>
       </section>
+
+      <section class="today" aria-labelledby="today-title">
+        <h2 id="today-title" class="eyebrow"><span class="eyebrow__num">03</span> <span class="eyebrow__slashes">//</span> today</h2>
+
+        <div class="today__grid">
+          <article class="panel panel--tasks" aria-labelledby="tasks-title">
+            <header class="panel__head">
+              <h3 id="tasks-title" class="panel__title"><span class="panel__caret" aria-hidden="true">▾</span> tasks</h3>
+              <span class="panel__meta">dummyjson.com/todos</span>
+            </header>
+            <div class="tasks__state" aria-live="polite"></div>
+            <ul id="task-list" class="task-list"></ul>
+            <p class="tasks__notice" aria-live="polite"></p>
+            <form id="task-form" class="task-form">
+              <span class="prompt__sign" aria-hidden="true">$</span>
+              <label class="visually-hidden" for="task-input">New task</label>
+              <input id="task-input" name="todo" type="text" maxlength="80" autocomplete="off" placeholder="add a task…" />
+              <button class="btn-classic btn-classic--small" type="submit">▶ add</button>
+            </form>
+          </article>
+
+          <div class="today__side">
+            <article class="panel panel--weather" aria-labelledby="weather-title">
+              <header class="panel__head">
+                <h3 id="weather-title" class="panel__title"><span class="panel__caret" aria-hidden="true">▾</span> weather <span class="panel__dim">· chennai</span></h3>
+                <button class="btn-soft" type="button" data-action="refresh-weather">↻ refresh</button>
+              </header>
+              <div class="weather" aria-live="polite"></div>
+              <p class="panel__foot">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+            </article>
+
+            <article class="panel panel--login" aria-labelledby="login-title">
+              <header class="panel__head">
+                <h3 id="login-title" class="panel__title"><span class="panel__caret" aria-hidden="true">▾</span> session</h3>
+                <span class="session__badge"></span>
+              </header>
+
+              <form id="login-form" class="login">
+                <div class="field">
+                  <label class="field__flag" for="login-username">--username</label>
+                  <!-- DummyJSON's public demo account -->
+                  <input id="login-username" name="username" type="text" value="emilys" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label class="field__flag" for="login-password">--password</label>
+                  <input id="login-password" name="password" type="password" value="emilyspass" autocomplete="off" />
+                </div>
+                <p class="field__error login__error" aria-live="polite"></p>
+                <button class="btn-classic" type="submit">▶ log in</button>
+              </form>
+
+              <div class="greeting" hidden>
+                <img class="greeting__avatar" alt="" width="56" height="56" />
+                <div>
+                  <p class="greeting__hello"></p>
+                  <p class="greeting__note">token kept in memory only · gone on refresh</p>
+                </div>
+                <button id="logout" class="btn-soft" type="button">log out</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- The blueprint for one card. JS clones it for every activity. -->
@@ -109,6 +172,18 @@
           <p class="card__previous"></p>
         </div>
       </article>
+    </template>
+
+    <!-- The blueprint for one task row. -->
+    <template id="task-row">
+      <li class="task">
+        <button class="task__check" type="button" data-action="toggle">
+          <span class="task__box" aria-hidden="true"></span>
+        </button>
+        <span class="task__text"></span>
+        <span class="task__local" title="Made with POST /todos/add, so it only exists in this tab">local</span>
+        <button class="task__delete" type="button" data-action="delete">✕</button>
+      </li>
     </template>
   </body>
 </html>

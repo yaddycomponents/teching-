@@ -5,10 +5,12 @@ import { loadTimeline } from './loadTimeline.js';
 import { whereItRuns } from './whereItRuns.js';
 import { domWatch } from './domWatch.js';
 import { eventPath } from './eventPath.js';
+import { netLog } from './netLog.js';
+import { storageView } from './storageView.js';
 import { stateView } from './stateView.js';
 
 // The panels in this checkpoint, in tab order. Later tags add more.
-const PANELS = [loadTimeline, whereItRuns, domWatch, eventPath, stateView];
+const PANELS = [loadTimeline, whereItRuns, domWatch, eventPath, netLog, storageView, stateView];
 
 const dock = el('aside', 'teach-dock');
 const caption = el('p', 'teach-dock__caption');

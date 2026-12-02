@@ -1,10 +1,24 @@
 import { getState, setState } from './state.js';
 import { render, focusHours } from './render.js';
-import { fetchActivities } from './api.js';
+import { fetchActivities, fetchTodos, addTodo, updateTodo, deleteTodo, fetchWeather, logIn, fetchMe } from './api.js';
 
 const timeframeGroup = document.querySelector('.profile__timeframes');
 const grid = document.querySelector('#activity-grid');
 const addForm = document.querySelector('#add-form');
+const taskList = document.querySelector('#task-list');
+const taskForm = document.querySelector('#task-form');
+const tasksPanel = document.querySelector('.panel--tasks');
+const weatherPanel = document.querySelector('.panel--weather');
+const loginForm = document.querySelector('#login-form');
+const logoutButton = document.querySelector('#logout');
+
+// The login token lives in this variable and nowhere else.
+// - Not in state: the State panel would print it on the projector.
+// - Not in localStorage: any script on the page (including injected XSS) can read
+//   localStorage, and it stays there after the tab closes.
+// The cost: a refresh logs you out. Real apps keep the token in an httpOnly cookie,
+// which JavaScript can't read at all.
+let accessToken = null;
 
 const TIMEFRAMES = ['daily', 'weekly', 'monthly'];
 
@@ -150,11 +164,150 @@ function withHours(activity, timeframe, hours) {
   return { ...activity, timeframes: { ...activity.timeframes, [timeframe]: period } };
 }
 
+/* ---------- Today's tasks: the UI changes only after the server answers ---------- */
+
+// GET the tasks, showing loading first and an error if it fails.
+async function loadTasks() {
+  update({ tasksStatus: 'loading', tasksError: '', taskNotice: '' }, 'GET /todos');
+  try {
+    const tasks = await fetchTodos();
+    update({ tasks, tasksStatus: 'ready' }, `loaded ${tasks.length} tasks`);
+  } catch (error) {
+    update({ tasksStatus: 'error', tasksError: error.message }, 'tasks failed');
+  }
+}
+
+// POST a new task, then add the server's copy to the list.
+async function handleTaskSubmit(event) {
+  event.preventDefault();
+  const input = taskForm.elements.todo;
+  const text = input.value.trim();
+  if (text === '' || getState().isAddingTask) return;
+
+  update({ isAddingTask: true, taskNotice: '' }, 'POST /todos/add');
+  try {
+    const todo = await addTodo(text);
+    const task = { ...todo, id: localTaskId(todo.id), isLocal: true };
+    update({ tasks: [...getState().tasks, task], isAddingTask: false }, `added task #${task.id}`);
+    input.value = '';
+  } catch (error) {
+    update({ isAddingTask: false, taskNotice: `couldn't add the task (${error.message})` }, 'add task failed');
+  }
+}
+
+// DummyJSON gives every new todo the same id (255), because nothing is really saved.
+// Two added tasks would share an id, so give each one an id nobody else has.
+function localTaskId(serverId) {
+  const ids = getState().tasks.map((task) => task.id);
+  return ids.includes(serverId) ? Math.max(...ids) + 1 : serverId;
+}
+
+// One listener for the whole list: toggle and delete buttons on every task.
+function handleTaskClick(event) {
+  const row = event.target.closest('[data-task-id]');
+  const action = event.target.closest('[data-action]')?.dataset.action;
+  if (!row || !action) return;
+
+  const id = Number(row.dataset.taskId);
+  if (getState().busyTaskIds.includes(id)) return; // still waiting for the last answer
+  if (action === 'toggle') toggleTask(id);
+  if (action === 'delete') removeTask(id);
+}
+
+// PUT done/not done. The checkbox only changes once the server says so.
+async function toggleTask(id) {
+  const task = findTask(id);
+  markBusy(id, `PUT /todos/${id}`);
+  try {
+    const saved = await updateTodo(task, !task.completed);
+    const tasks = getState().tasks.map((item) => (item.id === id ? { ...item, completed: saved.completed } : item));
+    update({ tasks, busyTaskIds: withoutId(id), taskNotice: '' }, `task #${id} ${saved.completed ? 'done' : 'not done'}`);
+  } catch (error) {
+    update({ busyTaskIds: withoutId(id), taskNotice: `couldn't update task #${id} (${error.message})` }, 'toggle failed');
+  }
+}
+
+// DELETE a task. It leaves the list only once the server confirms.
+async function removeTask(id) {
+  const task = findTask(id);
+  markBusy(id, `DELETE /todos/${id}`);
+  try {
+    await deleteTodo(task);
+    const tasks = getState().tasks.filter((item) => item.id !== id);
+    update({ tasks, busyTaskIds: withoutId(id), taskNotice: '' }, `deleted task #${id}`);
+  } catch (error) {
+    update({ busyTaskIds: withoutId(id), taskNotice: `couldn't delete task #${id} (${error.message})` }, 'delete failed');
+  }
+}
+
+// Mark a task as waiting for the server, so its buttons ignore clicks until it answers.
+function markBusy(id, reason) {
+  update({ busyTaskIds: [...getState().busyTaskIds, id] }, reason);
+}
+
+// The busy list without one id.
+function withoutId(id) {
+  return getState().busyTaskIds.filter((busyId) => busyId !== id);
+}
+
+// Find a task in state by id.
+function findTask(id) {
+  return getState().tasks.find((task) => task.id === id);
+}
+
+// The retry / reload buttons inside the tasks panel.
+function handleTasksPanelClick(event) {
+  if (event.target.closest('[data-action="retry-tasks"]')) loadTasks();
+}
+
+/* ---------- Weather: on load and on refresh only ---------- */
+
+// GET Chennai's weather and keep the last good reading if it fails.
+async function loadWeather() {
+  const weather = getState().weather;
+  update({ weather: { ...weather, status: 'loading', error: '' } }, 'GET weather');
+  try {
+    const reading = await fetchWeather();
+    update({ weather: { ...reading, status: 'ready', error: '' } }, `weather: ${reading.label}`);
+  } catch (error) {
+    update({ weather: { ...getState().weather, status: 'error', error: error.message } }, 'weather failed');
+  }
+}
+
+// The refresh and retry buttons in the weather panel.
+function handleWeatherClick(event) {
+  if (event.target.closest('[data-action="refresh-weather"]')) loadWeather();
+}
+
+/* ---------- Mock login ---------- */
+
+// POST the username and password, keep the token in memory, then use it to ask who we are.
+async function handleLoginSubmit(event) {
+  event.preventDefault();
+  const { username, password } = loginForm.elements;
+  update({ session: { ...getState().session, status: 'loading', error: '' } }, 'POST /auth/login');
+  try {
+    const login = await logIn(username.value.trim(), password.value);
+    accessToken = login.accessToken;
+    const me = await fetchMe(accessToken);
+    update({ session: { status: 'in', firstName: me.firstName, image: me.image, error: '' } }, `logged in as ${me.firstName}`);
+  } catch (error) {
+    accessToken = null;
+    const message = error.message.endsWith('400') ? 'wrong username or password' : error.message;
+    update({ session: { status: 'out', firstName: '', image: '', error: message } }, 'login failed');
+  }
+}
+
+// Forget the token and show the login form again.
+function handleLogout() {
+  accessToken = null;
+  update({ session: { status: 'out', firstName: '', image: '', error: '' } }, 'logged out');
+}
+
 /* ---------- Start ---------- */
 
 // Load the activities, give each one an id, and draw the first screen.
-async function start() {
-  render(getState());
+async function loadActivities() {
   try {
     const data = await fetchActivities();
     const activities = data.map((activity, index) => ({ id: index + 1, ...activity }));
@@ -164,9 +317,23 @@ async function start() {
   }
 }
 
+// Draw the first screen, then start all three loads at once.
+function start() {
+  render(getState());
+  loadActivities();
+  loadTasks();
+  loadWeather();
+}
+
 timeframeGroup.addEventListener('click', handleTimeframeClick);
 addForm.addEventListener('submit', handleAddSubmit);
 grid.addEventListener('click', handleGridClick);
 grid.addEventListener('keydown', handleGridKeydown);
 grid.addEventListener('focusout', handleGridFocusout);
+taskForm.addEventListener('submit', handleTaskSubmit);
+taskList.addEventListener('click', handleTaskClick);
+tasksPanel.addEventListener('click', handleTasksPanelClick);
+weatherPanel.addEventListener('click', handleWeatherClick);
+loginForm.addEventListener('submit', handleLoginSubmit);
+logoutButton.addEventListener('click', handleLogout);
 start();
