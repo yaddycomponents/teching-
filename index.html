@@ -56,6 +56,17 @@
       </div>
 
       <p class="render-log" aria-live="polite"></p>
+
+      <section class="today" aria-labelledby="today-title">
+        <h2 id="today-title" class="eyebrow"><span class="eyebrow__num">02</span> <span class="eyebrow__slashes">//</span> today</h2>
+        <article class="panel" aria-labelledby="tasks-title">
+          <header class="panel__head">
+            <h3 id="tasks-title" class="panel__title"><span class="panel__caret" aria-hidden="true">▾</span> tasks</h3>
+            <span class="panel__meta">dummyjson.com</span>
+          </header>
+          <ul id="task-list" class="task-list"></ul>
+        </article>
+      </section>
     </main>
 
     <!-- The blueprint for one card. JS clones it for every activity. -->
@@ -77,6 +88,14 @@
           <p class="card__previous"></p>
         </div>
       </article>
+    </template>
+
+    <!-- The blueprint for one task row. -->
+    <template id="task-row">
+      <li class="task">
+        <span class="task__box" aria-hidden="true"></span>
+        <span class="task__text"></span>
+      </li>
     </template>
   </body>
 </html>

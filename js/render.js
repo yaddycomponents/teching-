@@ -9,6 +9,8 @@ const avatar = document.querySelector('.profile__avatar');
 const profileName = document.querySelector('.profile__name');
 const command = document.querySelector('.prompt__command');
 const renderLog = document.querySelector('.render-log');
+const taskList = document.querySelector('#task-list');
+const taskTemplate = document.querySelector('#task-row');
 
 const PREVIOUS_LABELS = {
   daily: 'Yesterday',
@@ -23,6 +25,7 @@ export function render(state) {
   renderProfile(state.user);
   renderTimeframeButtons(state.timeframe);
   renderActivities(state.activities, state.timeframe);
+  renderTasks(state.tasks);
   const duration = performance.now() - startedAt;
 
   renderLogLine(state.activities.length, duration);
@@ -76,7 +79,7 @@ function createCard(activity, timeframe, index) {
   card.dataset.id = activity.id;
   card.classList.add(toSlug(activity.title));
   card.style.setProperty('--i', index);
-  card.querySelector('.card__title').textContent = activity.title;
+  card.querySelector('.card__title').textContent = `${activity.titel}`;
   fillHours(card.querySelector('.card__current'), current);
   card.querySelector('.card__previous').textContent = `${PREVIOUS_LABELS[timeframe]} - ${formatHours(previous)}`;
   fillDelta(card.querySelector('.card__delta'), current - previous);
@@ -113,6 +116,17 @@ function renderLogLine(cardCount, duration) {
     span('tick', '✓'),
     ` render(state) · ${cardCount} cards · ${duration.toFixed(1)} ms`,
   );
+}
+
+// Draw today's tasks, one row each.
+function renderTasks(tasks) {
+  const rows = tasks.map((task) => {
+    const row = taskTemplate.content.firstElementChild.cloneNode(true);
+    row.classList.toggle('is-done', task.completed);
+    row.querySelector('.task__text').textContent = task.todo;
+    return row;
+  });
+  taskList.replaceChildren(...rows);
 }
 
 // Show a message in place of the cards, e.g. when data.json didn't load.

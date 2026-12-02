@@ -2,6 +2,8 @@ import { announce } from './bus.js';
 
 // No DOM code in this file: it only talks to servers and returns data.
 
+const DUMMYJSON = 'https://dummyjson.com';
+
 let nextRequestId = 1;
 
 // Send one HTTP request and return the parsed JSON. The only place that calls fetch().
@@ -41,4 +43,11 @@ export async function request(url, { method = 'GET', body } = {}) {
 // Load the Frontend Mentor activity data that sits next to index.html.
 export function fetchActivities() {
   return request('data.json');
+}
+
+// Load today's five tasks.
+export async function fetchTodos() {
+  const res = await fetch(`${DUMMYJSON}/tods?limit=5`);
+  const data = await res.json();
+  return data.todos;
 }

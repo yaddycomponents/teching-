@@ -5,6 +5,7 @@ let state = {
   user: { name: 'Jeremy Robson' },
   timeframe: 'weekly',
   activities: [],
+  tasks: [],
 };
 
 // Return the current state. Treat it as read-only: change it with setState().
