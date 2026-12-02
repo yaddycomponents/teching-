@@ -393,8 +393,243 @@
   }
 }
 
+/* --- DOM changes ------------------------------------------------------------ */
+
+.dom__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.dom__controls strong {
+  font-weight: 700;
+}
+
+.teach-btn--go {
+  margin-left: auto;
+  color: var(--teach-built);
+  background: rgb(79 140 126 / 0.16);
+}
+
+.dom__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 36px;
+  padding: 14px 18px;
+  border: 1px solid var(--teach-line);
+  border-radius: 12px;
+  background: var(--teach-panel);
+}
+
+.dom__stat {
+  display: grid;
+}
+
+.dom__stat strong {
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--teach-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.dom__stat span {
+  font-size: 14px;
+  color: var(--teach-muted);
+}
+
+.dom__stat.is-good strong {
+  color: var(--teach-built);
+}
+
+.dom__stat.is-bad strong {
+  color: var(--teach-bad);
+}
+
+.dom__mode {
+  margin: 0 0 6px auto;
+  color: var(--teach-muted);
+  font-size: 15px;
+}
+
+.dom__history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dom__row {
+  display: grid;
+  grid-template-columns: 60px 100px 90px 1fr;
+  gap: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  animation: teach-row-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dom__row:first-child {
+  background: var(--teach-panel);
+}
+
+.dom__num {
+  color: var(--teach-muted);
+}
+
+.dom__writes.is-good {
+  color: var(--teach-built);
+}
+
+.dom__writes.is-bad {
+  color: var(--teach-bad);
+}
+
+/* The outline drawn over each node render() added. It lives outside the grid. */
+.teach-flash {
+  position: fixed;
+  z-index: 999;
+  border: 2px solid var(--teach-accent);
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px rgb(232 163 61 / 0.18), 0 0 30px rgb(232 163 61 / 0.45);
+  pointer-events: none;
+  opacity: 0;
+  animation: teach-flash 0.9s ease-out both;
+}
+
+@keyframes teach-flash {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes teach-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* --- Event path -------------------------------------------------------------- */
+
+.path__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-bottom: 14px;
+}
+
+.path__fact {
+  display: grid;
+  margin: 0;
+}
+
+.path__fact span {
+  font-size: 13px;
+}
+
+.path__fact code {
+  font-size: 16px;
+  color: var(--teach-accent);
+}
+
+.path__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.path__col {
+  padding: 14px 16px;
+  border: 1px solid var(--teach-line);
+  border-radius: 12px;
+  background: var(--teach-panel);
+}
+
+.path__title {
+  font-size: 20px;
+}
+
+.path__col--down .path__title {
+  color: var(--teach-blue);
+}
+
+.path__col--up .path__title {
+  color: var(--teach-built);
+}
+
+.path__list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path__step {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 4px;
+  padding: 3px 10px 3px 26px;
+  border-radius: 6px;
+  font-size: 15px;
+  animation: teach-step-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.path__step::before {
+  position: absolute;
+  left: 8px;
+  color: var(--teach-muted);
+}
+
+.path__col--down .path__step::before {
+  content: '↓';
+}
+
+.path__col--up .path__step::before {
+  content: '↑';
+}
+
+.path__step.is-target {
+  background: rgb(232 163 61 / 0.14);
+  color: var(--teach-accent);
+}
+
+.path__step.is-listener {
+  background: rgb(79 140 126 / 0.2);
+  color: var(--teach-strong);
+  box-shadow: inset 2px 0 0 var(--teach-built);
+}
+
+.path__tag {
+  font-size: 13px;
+  color: var(--teach-built);
+}
+
+.path__tag--muted {
+  color: var(--teach-muted);
+}
+
+@keyframes teach-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .teach-dock {
+  .teach-dock,
+  .dom__row,
+  .path__step {
     animation: none;
   }
 

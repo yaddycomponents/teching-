@@ -56,6 +56,37 @@
       </div>
 
       <p class="render-log" aria-live="polite"></p>
+
+      <section class="adder" aria-labelledby="adder-title">
+        <h2 id="adder-title" class="eyebrow"><span class="eyebrow__num">02</span> <span class="eyebrow__slashes">//</span> add_activity</h2>
+
+        <form id="add-form" class="adder__form" novalidate>
+          <p class="adder__cmd" aria-hidden="true"><span class="prompt__sign">$</span> my-day add</p>
+
+          <div class="field">
+            <label class="field__flag" for="add-title">--title</label>
+            <input id="add-title" name="title" type="text" maxlength="24" autocomplete="off" placeholder="Reading" aria-describedby="add-title-error" />
+            <p id="add-title-error" class="field__error" aria-live="polite"></p>
+          </div>
+
+          <div class="field field--short">
+            <label class="field__flag" for="add-hours">--hours</label>
+            <input id="add-hours" name="hours" type="number" min="0" max="24" step="1" inputmode="numeric" placeholder="2" aria-describedby="add-hours-error" />
+            <p id="add-hours-error" class="field__error" aria-live="polite"></p>
+          </div>
+
+          <div class="field field--short">
+            <label class="field__flag" for="add-timeframe">--timeframe</label>
+            <select id="add-timeframe" name="timeframe">
+              <option value="daily">daily</option>
+              <option value="weekly" selected>weekly</option>
+              <option value="monthly">monthly</option>
+            </select>
+          </div>
+
+          <button class="btn-classic" type="submit"><span aria-hidden="true">▶</span> run</button>
+        </form>
+      </section>
     </main>
 
     <!-- The blueprint for one card. JS clones it for every activity. -->
@@ -65,9 +96,10 @@
           <span class="card__dot" aria-hidden="true"></span>
           <h3 class="card__title"></h3>
           <span class="card__delta"></span>
+          <button class="card__delete" type="button" data-action="delete">✕</button>
         </header>
         <div class="card__body">
-          <p class="card__current"></p>
+          <button class="card__current" type="button" data-action="edit"></button>
           <div class="card__bars" aria-hidden="true">
             <span>now</span>
             <span class="card__track"><span class="card__bar card__bar--now"></span></span>

@@ -602,10 +602,15 @@ select {
 .grid__message {
   grid-column: 1 / -1;
   padding: 22px;
-  border: 1px dashed var(--error);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-l);
   font-family: var(--font-mono);
   font-size: 15px;
+  color: var(--muted);
+}
+
+.grid__message.is-error {
+  border-color: var(--error);
   color: var(--error);
 }
 
@@ -628,6 +633,204 @@ select {
 
 .render-log .tick {
   color: var(--built-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Card controls: ✕ delete, click-to-edit hours
+   -------------------------------------------------------------------------- */
+
+/* A soft, quiet button that wakes up when the card is hovered or focused. */
+.card__delete {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.14s, color 0.14s, background-color 0.14s;
+}
+
+.card:hover .card__delete,
+.card__delete:focus-visible {
+  opacity: 1;
+}
+
+.card__delete:hover {
+  color: var(--error);
+  background: rgb(208 100 79 / 0.16);
+}
+
+/* The hours are a button: click to edit. A dashed underline hints at it. */
+.card__current {
+  align-self: flex-start;
+  margin: 0 -6px;
+  padding: 2px 6px 6px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  text-align: left;
+  cursor: text;
+  transition: background-color 0.14s;
+}
+
+.card__current:hover {
+  background: rgb(232 225 207 / 0.05);
+  box-shadow: inset 0 -1px 0 0 var(--border-strong);
+}
+
+.card__edit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.card__input {
+  width: 3.4ch;
+  padding: 0 6px;
+  border: 1px solid var(--accent-card);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-card) 18%, transparent);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1.1;
+  -moz-appearance: textfield;
+}
+
+.card__input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.card__input:focus-visible {
+  outline: none;
+}
+
+.card__hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (min-width: 1024px) {
+  .card__input {
+    font-size: 56px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   02 // add_activity — a command you fill in
+   -------------------------------------------------------------------------- */
+
+.adder {
+  margin-top: 56px;
+}
+
+.adder__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 16px;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  font-family: var(--font-mono);
+}
+
+.adder__cmd {
+  flex-basis: 100%;
+  color: var(--text-strong);
+  font-size: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 220px;
+}
+
+.field--short {
+  flex: 1 1 140px;
+}
+
+.field__flag {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+
+.field input::placeholder {
+  color: #4b5659;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--accent-dim);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 3px rgb(232 163 61 / 0.16);
+  outline: none;
+}
+
+.field [aria-invalid] {
+  border-color: var(--error);
+}
+
+.field__error {
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--error);
+}
+
+/* The main action: a raised amber "classic" button. */
+.btn-classic {
+  align-self: flex-start;
+  height: 44px;
+  margin-top: 27px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: linear-gradient(180deg, #f2b65a, var(--accent) 55%, var(--accent-dim));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    0 4px 14px -4px rgb(232 163 61 / 0.6);
+  color: #1b1204;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s, filter 0.14s;
+}
+
+.btn-classic:hover {
+  filter: brightness(1.07);
+}
+
+.btn-classic:active {
+  transform: translateY(1px);
 }
 
 @media (prefers-reduced-motion: reduce) {

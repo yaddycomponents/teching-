@@ -3,8 +3,11 @@ import { announce } from './bus.js';
 // Everything the screen shows comes from this one object.
 let state = {
   user: { name: 'Jeremy Robson' },
+  status: 'loading', // 'loading' | 'ready' | 'error'
   timeframe: 'weekly',
   activities: [],
+  editingId: null, // the activity whose hours are being edited, if any
+  formErrors: {}, // problems with the "Add activity" form, by field name
 };
 
 // Return the current state. Treat it as read-only: change it with setState().
