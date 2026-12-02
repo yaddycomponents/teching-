@@ -1,0 +1,405 @@
+/* ==========================================================================
+   The teaching dock — a DevTools-style pane in the yaddev theme.
+   Big type and strong contrast for the back of the room.
+   Everything is scoped to .teach-* (or a panel prefix) so it can't restyle the app.
+   ========================================================================== */
+
+:root {
+  --teach-height: 40vh;
+  --teach-bg: #080b0c;
+  --teach-panel: #111819;
+  --teach-panel-2: #172022;
+  --teach-line: #1e2a2d;
+  --teach-line-strong: #2c3b3f;
+  --teach-text: #e8e1cf;
+  --teach-strong: #f5efd9;
+  --teach-muted: #8a9699;
+  --teach-accent: #e8a33d;
+  --teach-built: #6fb3a2;
+  --teach-bad: #e0735d;
+  --teach-violet: #9a87e0;
+  --teach-blue: #5fa9c9;
+  --teach-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.teach-tall {
+  --teach-height: 64vh;
+}
+
+/* Leave room under the app so the dock never covers the last card. */
+.teach-on body {
+  padding-bottom: var(--teach-height);
+}
+
+.teach-dock {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  height: var(--teach-height);
+  border-top: 1px solid var(--teach-line-strong);
+  background: rgb(8 11 12 / 0.94);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 -24px 60px -20px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(232 163 61 / 0.25);
+  color: var(--teach-text);
+  font: 18px/1.5 var(--teach-mono);
+  animation: teach-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.teach-dock[hidden] {
+  display: none;
+}
+
+@keyframes teach-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.teach-dock code,
+.teach-dock pre {
+  font-family: var(--teach-mono);
+}
+
+.teach-dock button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.teach-dock h3 {
+  margin: 0;
+  font-weight: 500;
+}
+
+.teach-dock__bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--teach-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.teach-dock__brand {
+  flex: none;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--teach-strong);
+}
+
+.teach-dock__brand span {
+  color: var(--teach-accent);
+}
+
+.teach-dock__tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+/* Tabs and dock buttons use the soft look: flat tint, no outline. */
+.teach-dock__tab,
+.teach-dock__size,
+.teach-btn {
+  flex: none;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--teach-muted);
+  font-size: 16px !important;
+  white-space: nowrap;
+  transition: color 0.14s, background-color 0.14s;
+}
+
+.teach-dock__tab:hover,
+.teach-dock__size:hover,
+.teach-btn:hover {
+  color: var(--teach-text);
+  background: var(--teach-panel-2);
+}
+
+.teach-dock__tab[aria-selected='true'] {
+  color: var(--teach-accent);
+  background: rgb(232 163 61 / 0.14);
+}
+
+.teach-dock__tab .num {
+  margin-right: 6px;
+  opacity: 0.6;
+}
+
+.teach-btn {
+  background: var(--teach-panel-2);
+  color: var(--teach-text);
+}
+
+.teach-btn.is-on {
+  color: var(--teach-accent);
+  background: rgb(232 163 61 / 0.14);
+}
+
+.teach-dock__size {
+  background: var(--teach-panel);
+}
+
+.teach-dock__hint {
+  flex: none;
+  color: var(--teach-muted);
+  font-size: 14px;
+}
+
+.teach-dock__hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  margin-right: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--teach-line-strong);
+  border-radius: 5px;
+  background: var(--teach-panel-2);
+  font: 500 13px/20px var(--teach-mono);
+  color: var(--teach-text);
+}
+
+.teach-dock__caption {
+  margin: 0;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--teach-line);
+  color: var(--teach-text);
+  font-family: 'Circe', 'Jost', system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+}
+
+.teach-dock__caption strong {
+  margin-right: 6px;
+  font-family: var(--teach-mono);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--teach-built);
+}
+
+.teach-dock__panel {
+  flex: 1;
+  padding: 14px 18px 22px;
+  overflow: auto;
+}
+
+.teach-muted {
+  margin: 0;
+  color: var(--teach-muted);
+}
+
+/* --- Load timeline: a network waterfall ------------------------------------ */
+
+.tl__group {
+  margin: 18px 0 8px !important;
+  font-size: 16px;
+  color: var(--teach-built);
+}
+
+.tl__group::before {
+  content: './';
+  color: var(--teach-muted);
+}
+
+.tl__group:first-child {
+  margin-top: 0 !important;
+}
+
+.tl__row {
+  display: grid;
+  grid-template-columns: minmax(170px, 300px) 1fr 100px;
+  align-items: center;
+  gap: 14px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.tl__row:hover {
+  background: var(--teach-panel);
+}
+
+.tl__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+
+.tl__note {
+  margin-left: 8px;
+  color: var(--teach-muted);
+  font-size: 13px;
+}
+
+.tl__track {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--teach-panel-2);
+}
+
+.tl__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  border-radius: 3px;
+  background: var(--bar);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bar) 55%, transparent);
+}
+
+.tl__value {
+  text-align: right;
+  font-size: 15px;
+  color: var(--teach-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl__row--net { --bar: var(--teach-built); }
+.tl__row--dom { --bar: var(--teach-accent); }
+.tl__row--event { --bar: var(--teach-blue); }
+.tl__row--paint { --bar: var(--teach-bad); }
+.tl__row--file { --bar: var(--teach-violet); }
+
+.tl__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--teach-muted);
+}
+
+.tl__legend span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--bar);
+}
+
+/* --- Where it runs ------------------------------------------------------- */
+
+.where {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.where__col {
+  padding: 16px 18px;
+  border: 1px solid var(--teach-line);
+  border-radius: 12px;
+  background: var(--teach-panel);
+}
+
+.where__col--browser {
+  border-color: rgb(232 163 61 / 0.35);
+  background: linear-gradient(160deg, rgb(232 163 61 / 0.08), var(--teach-panel) 60%);
+}
+
+.where__title {
+  font-size: 20px;
+  color: var(--teach-strong);
+}
+
+.where__fact {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 0;
+}
+
+.where__name {
+  color: var(--teach-muted);
+  font-size: 14px;
+}
+
+.where__fact code {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.where__counter {
+  font-size: 28px !important;
+  color: var(--teach-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.where__punchline {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--teach-line-strong);
+  color: var(--teach-built);
+}
+
+.where__punchline::before {
+  content: '✓ ';
+}
+
+/* --- State --------------------------------------------------------------- */
+
+.state__formula {
+  margin: 0;
+  color: var(--teach-accent);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.state__action {
+  margin: 4px 0 12px;
+  color: var(--teach-muted);
+}
+
+.state__action::before {
+  content: '$ ';
+  color: var(--teach-accent);
+}
+
+.state__json {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--teach-line);
+  border-radius: 10px;
+  background: var(--teach-panel);
+  font-size: 15px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.state__key {
+  border-radius: 4px;
+}
+
+.state__key.is-changed {
+  animation: teach-highlight 2.5s ease-out;
+}
+
+@keyframes teach-highlight {
+  from {
+    background: rgb(232 163 61 / 0.4);
+    color: var(--teach-strong);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teach-dock {
+    animation: none;
+  }
+
+  .state__key.is-changed {
+    animation: none;
+    background: rgb(232 163 61 / 0.25);
+  }
+}

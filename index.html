@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Day</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Jost:wght@300;400;600&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="js/teach/teach.css" />
+
+    <!-- The teaching layer loads first so it is listening before the app starts talking. -->
+    <script type="module" src="js/teach/panel.js"></script>
+    <script type="module" src="js/app.js"></script>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <p class="brand">
+        <span class="brand__bracket">[</span> my_day <span class="brand__bracket">]</span>
+        <span class="brand__slash">/</span> <span class="brand__sub">day_1</span>
+      </p>
+      <p class="status"><span class="status__dot" aria-hidden="true"></span> render <span class="brand__slash">·</span> <span class="status__live">live</span></p>
+    </header>
+
+    <main class="page">
+      <h1 class="visually-hidden">My Day dashboard</h1>
+
+      <p class="eyebrow"><span class="eyebrow__num">01</span> <span class="eyebrow__slashes">//</span> time_tracking</p>
+      <p class="prompt"><span class="prompt__sign" aria-hidden="true">$</span> <code class="prompt__command"></code><span class="prompt__cursor" aria-hidden="true"></span></p>
+
+      <div class="dashboard">
+        <section class="profile" aria-labelledby="profile-name">
+          <div class="profile__top">
+            <!-- TODO(assets): swap the initials for assets/images/image-jeremy.png -->
+            <div class="profile__avatar" aria-hidden="true"></div>
+            <div>
+              <p class="profile__label">report_for</p>
+              <h2 id="profile-name" class="profile__name"></h2>
+            </div>
+          </div>
+
+          <div class="profile__timeframes" role="group" aria-label="Timeframe">
+            <button type="button" data-timeframe="daily">Daily</button>
+            <button type="button" data-timeframe="weekly">Weekly</button>
+            <button type="button" data-timeframe="monthly">Monthly</button>
+          </div>
+        </section>
+
+        <!-- Empty on purpose: JavaScript fills this grid from data.json. -->
+        <section id="activity-grid" class="grid" aria-label="Activities" aria-live="polite"></section>
+      </div>
+
+      <p class="render-log" aria-live="polite"></p>
+    </main>
+
+    <!-- The blueprint for one card. JS clones it for every activity. -->
+    <template id="activity-card">
+      <article class="card">
+        <header class="card__head">
+          <span class="card__dot" aria-hidden="true"></span>
+          <h3 class="card__title"></h3>
+          <span class="card__delta"></span>
+        </header>
+        <div class="card__body">
+          <p class="card__current"></p>
+          <div class="card__bars" aria-hidden="true">
+            <span>now</span>
+            <span class="card__track"><span class="card__bar card__bar--now"></span></span>
+            <span>prev</span>
+            <span class="card__track"><span class="card__bar card__bar--before"></span></span>
+          </div>
+          <p class="card__previous"></p>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>

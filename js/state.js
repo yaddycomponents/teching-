@@ -1,0 +1,21 @@
+import { announce } from './bus.js';
+
+// Everything the screen shows comes from this one object.
+let state = {
+  user: { name: 'Jeremy Robson' },
+  timeframe: 'weekly',
+  activities: [],
+};
+
+// Return the current state. Treat it as read-only: change it with setState().
+export function getState() {
+  return state;
+}
+
+// Replace some keys of the state, then announce which keys changed and why.
+export function setState(changes, reason = 'update') {
+  const previous = state;
+  state = { ...state, ...changes };
+  const changedKeys = Object.keys(changes).filter((key) => previous[key] !== state[key]);
+  announce('state:change', { reason, changedKeys, state });
+}
