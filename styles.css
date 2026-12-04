@@ -1,40 +1,40 @@
 /* ==========================================================================
    My Day — styles
    Layout and data follow the Frontend Mentor "Time tracking dashboard".
-   The look is the yaddev theme: near-black dot grid, cream text, amber + teal.
+   The look uses Untitled UI's tokens: light greys, Inter, a purple accent.
    TODO(assets): check spacing against assets/style-guide.md once the starter files are in.
    ========================================================================== */
 
 :root {
   /* Surfaces */
-  --bg: #0a0e0f;
-  --surface: #131b1d;
-  --surface-2: #1a2426;
-  --border: #1e2a2d;
-  --border-strong: #2c3b3f;
+  --bg: #f9fafb;
+  --surface: #ffffff;
+  --surface-2: #f9fafb;
+  --border: #eaecf0;
+  --border-strong: #d0d5dd;
 
   /* Text */
-  --muted: #7d8a8d;
-  --text: #e8e1cf;
-  --text-strong: #f5efd9;
+  --muted: #667085;
+  --text: #344054;
+  --text-strong: #101828;
 
   /* Signals */
-  --accent: #e8a33d;
-  --accent-dim: #b88330;
-  --built: #4f8c7e;
-  --built-bright: #6fb3a2;
-  --error: #d0644f;
+  --accent: #7f56d9;
+  --accent-dim: #6941c6;
+  --built: #067647;
+  --built-bright: #079455;
+  --error: #d92d20;
 
-  /* One colour per activity, tuned to sit on the dark surface */
-  --work: #e8a33d;
-  --play: #5fa9c9;
-  --study: #d0644f;
-  --exercise: #6fb3a2;
-  --social: #9a87e0;
-  --self-care: #d9b26a;
-  --custom: #a9b4b6;
+  /* One colour per activity, tuned to sit on a white card */
+  --work: #ef6820;
+  --play: #2e90fa;
+  --study: #f04438;
+  --exercise: #17b26a;
+  --social: #7a5af8;
+  --self-care: #ee46bc;
+  --custom: #667085;
 
-  --font-display: 'Circe', 'Jost', system-ui, sans-serif;
+  --font-display: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --radius-s: 4px;
@@ -56,17 +56,16 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Dot grid with a warm glow behind the dashboard. */
+/* A faint dot grid behind the dashboard. */
 body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-display);
   font-size: 18px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.5;
   background:
-    radial-gradient(ellipse 60% 45% at 50% 30%, rgb(232 163 61 / 0.07), transparent 70%),
-    radial-gradient(circle, rgb(232 225 207 / 0.09) 1px, transparent 1.5px) 0 0 / 23px 23px,
+    radial-gradient(circle, rgb(16 24 40 / 0.09) 1px, transparent 1.5px) 0 0 / 23px 23px,
     var(--bg);
   background-attachment: fixed;
 }
@@ -140,7 +139,7 @@ select {
   height: 8px;
   border-radius: 50%;
   background: var(--built-bright);
-  box-shadow: 0 0 10px rgb(79 140 126 / 0.8);
+  box-shadow: none;
   animation: pulse 2.4s ease-in-out infinite;
 }
 
@@ -273,7 +272,7 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
   background: var(--surface);
-  box-shadow: 0 20px 40px -24px rgb(0 0 0 / 0.8);
+  box-shadow: 0 1px 3px rgb(16 24 40 / 0.1), 0 1px 2px rgb(16 24 40 / 0.06);
   overflow: hidden;
 }
 
@@ -283,7 +282,7 @@ select {
   gap: 18px;
   padding: 26px 24px;
   border-bottom: 1px dashed var(--border-strong);
-  background: linear-gradient(160deg, rgb(232 163 61 / 0.12), transparent 60%);
+  background: linear-gradient(160deg, rgb(127 86 217 / 0.12), transparent 60%);
 }
 
 .profile__avatar {
@@ -295,7 +294,7 @@ select {
   border: 1px solid var(--accent-dim);
   border-radius: 16px;
   background: var(--surface-2);
-  box-shadow: 0 0 0 4px rgb(232 163 61 / 0.08), 0 0 24px rgb(232 163 61 / 0.18);
+  box-shadow: 0 0 0 4px rgb(127 86 217 / 0.08);
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 22px;
@@ -316,7 +315,7 @@ select {
   color: var(--text-strong);
 }
 
-/* A segmented control. The active option is a raised amber "classic" button. */
+/* A segmented control. The active option is a solid purple "classic" button. */
 .profile__timeframes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -346,13 +345,11 @@ select {
 }
 
 .profile__timeframes button.is-active {
-  color: #1b1204;
+  color: #ffffff;
   font-weight: 700;
-  background: linear-gradient(180deg, #f2b65a, var(--accent) 55%, var(--accent-dim));
+  background: var(--accent);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    inset 0 -1px 0 rgb(0 0 0 / 0.2),
-    0 2px 8px -2px rgb(232 163 61 / 0.55);
+    0 1px 2px rgb(16 24 40 / 0.05);
 }
 
 @media (min-width: 1024px) {
@@ -392,27 +389,18 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
   background: var(--surface);
-  box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.95);
+  box-shadow: 0 1px 3px rgb(16 24 40 / 0.1), 0 1px 2px rgb(16 24 40 / 0.06);
   overflow: hidden;
   transition: transform 0.28s var(--ease-out), border-color 0.28s, box-shadow 0.28s;
-}
-
-/* Faint scanlines over the whole card, like an old monitor. */
-.card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
-  pointer-events: none;
 }
 
 .card:hover {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--accent-card) 55%, var(--border));
   box-shadow:
-    0 24px 48px -28px rgb(0 0 0 / 0.95),
+    0 1px 3px rgb(16 24 40 / 0.1), 0 1px 2px rgb(16 24 40 / 0.06),
     0 0 0 1px color-mix(in srgb, var(--accent-card) 20%, transparent),
-    0 0 36px -8px color-mix(in srgb, var(--accent-card) 45%, transparent);
+    0 12px 16px -4px rgb(16 24 40 / 0.08);
 }
 
 .card.work { --accent-card: var(--work); }
@@ -452,7 +440,7 @@ select {
   height: 8px;
   border-radius: 50%;
   background: var(--accent-card);
-  box-shadow: 0 0 10px var(--accent-card);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-card) 18%, transparent);
 }
 
 .card__title {
@@ -475,17 +463,17 @@ select {
   font-weight: 500;
   white-space: nowrap;
   color: var(--muted);
-  background: rgb(125 138 141 / 0.14);
+  background: rgb(102 112 133 / 0.14);
 }
 
 .card__delta.is-up {
   color: var(--built-bright);
-  background: rgb(79 140 126 / 0.2);
+  background: rgb(23 178 106 / 0.2);
 }
 
 .card__delta.is-down {
   color: var(--error);
-  background: rgb(208 100 79 / 0.16);
+  background: rgb(240 68 56 / 0.16);
 }
 
 .card__body {
@@ -512,7 +500,6 @@ select {
   font-weight: 300;
   letter-spacing: -0.04em;
   color: var(--text-strong);
-  text-shadow: 0 0 24px color-mix(in srgb, var(--accent-card) 35%, transparent);
 }
 
 .card__unit {
@@ -556,7 +543,6 @@ select {
 .card__bar--now {
   width: var(--now, 0%);
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent-card) 55%, transparent), var(--accent-card));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-card) 60%, transparent);
 }
 
 .card__bar--before {
@@ -643,7 +629,7 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
   background: var(--surface);
-  box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.95);
+  box-shadow: 0 1px 3px rgb(16 24 40 / 0.1), 0 1px 2px rgb(16 24 40 / 0.06);
   overflow: hidden;
 }
 
@@ -700,7 +686,7 @@ select {
   border-radius: 5px;
   font-size: 12px;
   font-weight: 700;
-  color: #0a0e0f;
+  color: #ffffff;
 }
 
 .task.is-done .task__box {

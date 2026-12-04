@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>my-day — studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="studio/studio.css">
+</head>
+<body>
+  <div class="studio" id="studio">
+    <header class="titlebar">
+      <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="titlebar__title">my-day — <b>studio</b></div>
+      <div class="layout-switch" role="group" aria-label="Layout">
+        <button type="button" data-layout="code" title="Code only (1)">▤ code</button>
+        <button type="button" data-layout="split" title="Code and browser (2)">◫ split</button>
+        <button type="button" data-layout="browser" title="Browser only (3)">◻ browser</button>
+      </div>
+    </header>
+
+    <div class="workbench">
+      <nav class="rail" aria-label="Views">
+        <button type="button" class="rail__btn is-active" data-toggle="explorer" title="Explorer (B)">▤</button>
+        <button type="button" class="rail__btn" data-toggle="console" title="Console (J)">⌘</button>
+        <span class="rail__spacer"></span>
+        <button type="button" class="rail__btn" data-zoom="-1" title="Smaller text">A−</button>
+        <button type="button" class="rail__btn" data-zoom="1" title="Bigger text">A+</button>
+      </nav>
+
+      <aside class="explorer" id="explorer">
+        <h2 class="explorer__head">explorer</h2>
+        <p class="explorer__repo"><span class="chev">▾</span> day1-my-day</p>
+        <ul class="tree" id="tree"></ul>
+      </aside>
+
+      <section class="editor" aria-label="Code">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="crumbs" id="crumbs"></div>
+        <div class="code" id="code" tabindex="0"></div>
+
+        <section class="console" id="console" aria-label="Browser console">
+          <div class="console__bar">
+            <span class="console__tab is-active">console</span>
+            <span class="console__count" id="console-count"></span>
+            <span class="console__spacer"></span>
+            <button type="button" class="ghost" id="console-clear">clear</button>
+            <button type="button" class="ghost" id="console-close" aria-label="Close console">×</button>
+          </div>
+          <ol class="console__list" id="console-list"></ol>
+        </section>
+      </section>
+
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize browser" tabindex="0"></div>
+
+      <section class="browser" id="browser" aria-label="Live browser">
+        <div class="browser__tabs">
+          <div class="browser__tab">
+            <span class="browser__favicon" aria-hidden="true"></span>
+            <span class="browser__title" id="tab-title">My Day</span>
+            <span class="browser__close" aria-hidden="true">×</span>
+          </div>
+          <span class="browser__plus" aria-hidden="true">+</span>
+        </div>
+        <div class="browser__bar">
+          <button type="button" class="nav-btn" id="back" title="Back">←</button>
+          <button type="button" class="nav-btn" id="forward" title="Forward">→</button>
+          <button type="button" class="nav-btn" id="reload" title="Reload (R)">↻</button>
+          <button type="button" class="nav-btn" id="inspect" title="Inspect: click something on the page to find its code (I)" aria-pressed="false">⌖</button>
+          <form class="address" id="address">
+            <label class="address__host" for="address-input" id="address-host"></label>
+            <input id="address-input" spellcheck="false" autocomplete="off">
+          </form>
+          <div class="devices" role="group" aria-label="Viewport width">
+            <button type="button" data-width="375">375</button>
+            <button type="button" data-width="768">768</button>
+            <button type="button" data-width="fill">fill</button>
+          </div>
+          <button type="button" class="chip" id="teach-toggle" aria-pressed="true">teach</button>
+        </div>
+        <div class="viewport" id="viewport">
+          <div class="device" id="device">
+            <iframe id="frame" title="The running app"></iframe>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <span class="status__branch">⑂ day1-my-day</span>
+      <span id="status-file"></span>
+      <span id="status-inspect"></span>
+      <span class="status__spacer"></span>
+      <span id="status-errors">◐ 0  ⚠ 0</span>
+      <span id="status-lang"></span>
+      <span id="status-lines"></span>
+      <span class="status__live" id="status-live">▶ Go Live</span>
+    </footer>
+  </div>
+
+  <script type="module" src="studio/studio.js"></script>
+</body>
+</html>
