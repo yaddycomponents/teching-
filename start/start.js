@@ -1120,6 +1120,8 @@ function start() {
   $('fullscreen').addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', () => $('fullscreen').setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))));
   $('guide-toggle').addEventListener('click', toggleGuide);
+  // On a narrow window the open guide would cover the stage: start it closed.
+  if (innerWidth < 900) toggleGuide();
   document.addEventListener('keydown', handleKey);
   const resize = new ResizeObserver(fitStage);
   resize.observe($('stage-wrap'));
