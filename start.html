@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 1 — how a browser draws a page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="start/start.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <div class="app" id="app" data-scene="intro">
+    <div class="window" id="window">
+      <!-- top: the browser's own UI -->
+      <div class="chrome" aria-label="Browser">
+        <div class="chrome__tabs">
+          <span class="lights" aria-hidden="true"><span></span><span></span><span></span></span>
+          <div class="chrome__tab">
+            <span class="chrome__favicon" id="favicon" aria-hidden="true"></span>
+            <span class="chrome__title" id="tab-title">New Tab</span>
+            <span class="chrome__close" aria-hidden="true">×</span>
+          </div>
+          <span class="chrome__plus" aria-hidden="true">+</span>
+        </div>
+        <div class="chrome__bar">
+          <span class="chrome__nav" aria-hidden="true">←&nbsp;&nbsp;→&nbsp;&nbsp;<span id="reload-icon">↻</span></span>
+          <div class="omnibox">
+            <span class="omnibox__icon" aria-hidden="true">ⓘ</span>
+            <span class="omnibox__text" id="omnibox-text"></span>
+            <span class="omnibox__caret" id="omnibox-caret"></span>
+          </div>
+          <span class="chrome__menu" aria-hidden="true">⋮</span>
+        </div>
+        <div class="chrome__progress" id="progress"></div>
+      </div>
+
+      <!-- middle: the page area, where each step plays -->
+      <main class="viewport" id="stage-wrap">
+        <div class="stage" id="stage" aria-live="polite"></div>
+
+        <!-- the step guide: a card in the corner, so the browser keeps the focus -->
+        <aside class="guide" id="guide" aria-label="Step guide">
+          <header class="guide__head">
+            <p class="caption__step" id="caption-step"></p>
+            <button type="button" class="guide__toggle" id="guide-toggle" aria-expanded="true" title="Hide the guide (H)">–</button>
+          </header>
+          <section class="guide__body" id="caption" aria-live="polite">
+            <h1 class="caption__title" id="caption-title">how a browser draws a page</h1>
+            <p class="caption__text" id="caption-text"></p>
+            <div class="hood" id="hood"></div>
+          </section>
+          <footer class="guide__foot">
+            <nav class="rail" id="rail" aria-label="Steps"></nav>
+            <div class="controls" id="controls" aria-label="Playback">
+              <button type="button" class="ctl" id="first" title="First (Home)">⏮</button>
+              <button type="button" class="ctl" id="prev" title="Previous (←)">◀</button>
+              <button type="button" class="ctl" id="play" title="Play or pause (space)">❚❚</button>
+              <button type="button" class="ctl" id="next" title="Next (→)">▶|</button>
+              <span class="controls__count" id="count"></span>
+              <button type="button" class="ctl" id="fullscreen" title="Fullscreen (F)" aria-pressed="false">⛶</button>
+            </div>
+          </footer>
+        </aside>
+      </main>
+
+      <!-- bottom: DevTools, docked like in Chrome -->
+      <section class="devtools" id="devtools" aria-label="DevTools"></section>
+    </div>
+  </div>
+
+  <script type="module" src="start/start.js"></script>
+</body>
+</html>
