@@ -376,16 +376,26 @@
 }
 
 .state__key {
+  display: block;
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-left: 3px solid transparent;
   border-radius: 4px;
 }
 
+/* A changed key: a purple bar that stays, and a fill that fades out. */
 .state__key.is-changed {
-  animation: teach-highlight 2.5s ease-out;
+  border-left-color: var(--teach-accent);
+  animation: teach-highlight 3s ease-out;
+}
+
+.state__action.is-changed {
+  animation: teach-highlight 1.5s ease-out;
 }
 
 @keyframes teach-highlight {
   from {
-    background: rgb(127 86 217 / 0.4);
+    background: rgb(127 86 217 / 0.22);
     color: var(--teach-strong);
   }
   to {
@@ -398,8 +408,9 @@
     animation: none;
   }
 
-  .state__key.is-changed {
+  .state__key.is-changed,
+  .state__action.is-changed {
     animation: none;
-    background: rgb(127 86 217 / 0.25);
+    background: rgb(127 86 217 / 0.12);
   }
 }
