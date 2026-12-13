@@ -173,6 +173,35 @@
 .hide__row.is-info:hover { background: none; }
 .hide__rule { margin: 10px; padding: 8px 10px; border: 1px solid #e0e0e0; border-radius: 4px; color: #881280; }
 
+/* Measure */
+.measure { display: flex; gap: 24px; padding: 12px 14px; overflow: auto; }
+.measure__call, .text__call { color: #881280; font: 12px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.measure__numbers { display: grid; grid-template-columns: repeat(2, minmax(170px, auto)); gap: 4px 24px; margin: 10px 0; font: 12px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.measure__numbers div { display: flex; gap: 8px; align-items: baseline; }
+.measure__numbers dt { width: 50px; color: #5f6368; }
+.measure__numbers dd { min-width: 40px; margin: 0; color: #1a1aa6; font-weight: 600; }
+.measure__hint { color: #9aa0a6; font-size: 11px; }
+.measure__note { margin: 0; color: #474747; }
+.measure__map { position: relative; flex: none; align-self: flex-start; border: 1px solid #d0d5dd; border-radius: 4px; background: #fff; overflow: hidden; }
+.measure__label { position: absolute; right: 4px; bottom: 2px; color: #9aa0a6; font-size: 10px; }
+.measure__box { position: absolute; border: 1px solid #7f56d9; background: rgb(127 86 217 / .25); }
+.measure__x { position: absolute; left: 0; border-top: 1px dashed #7f56d9; color: #6941c6; font: 9.5px ui-monospace, monospace; text-align: center; }
+.measure__y { position: absolute; top: 0; display: flex; align-items: center; border-left: 1px dashed #7f56d9; padding-left: 2px; color: #6941c6; font: 9.5px ui-monospace, monospace; }
+
+/* Text */
+.text__input { flex: 1; min-width: 160px; max-width: 420px; padding: 3px 7px; border: 1px solid #d0d5dd; border-radius: 4px; font: 12px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.text { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 14px 0; }
+.text__out { min-height: 22px; margin-top: 6px; padding: 8px 10px; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; color: #1f1f1f; font-size: 14px; }
+.text__out img { width: 16px; height: 16px; vertical-align: middle; }
+.text__out.is-ran { border-color: #d92d20; background: #fef3f2; }
+.text__out.is-ran::after { content: 'This ran JavaScript hidden in the title. Never put what a user typed into innerHTML.'; display: block; margin-top: 6px; color: #d92d20; font-size: 12px; }
+.text__note { margin: 4px 0 0; color: #5f6368; font-size: 12px; }
+.text__read { padding: 10px 14px; }
+.text__heading { margin: 0 0 4px; color: #5f6368; }
+.text__row { display: flex; gap: 10px; padding: 3px 0; }
+.text__row .text__call { flex: none; width: 160px; }
+.text__value { overflow: hidden; color: #1f1f1f; font: 12px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+
 /* the box over the element whose row you're hovering */
 .dt-highlight {
   position: fixed;

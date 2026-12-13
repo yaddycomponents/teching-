@@ -3,6 +3,8 @@
 //
 //   Network      every request to the pretend server: method, status, time, body
 //   DOM tree     the page's elements as a tree, redrawn after every change
+//   Measure      getBoundingClientRect() of whatever you point at
+//   Text         one title written with textContent and with innerHTML
 //   Hide         change how .todo.is-hidden hides: display, visibility or opacity
 import { network, history, setSpeed, resetDatabase } from './api.js';
 
@@ -35,6 +37,8 @@ function buildDock() {
   for (const [id, title, build] of [
     ['network', 'Network', buildNetwork],
     ['dom', 'DOM tree', buildDomTree],
+    ['measure', 'Measure', buildMeasure],
+    ['text', 'Text', buildText],
     ['hide', 'Hide', buildHide],
   ]) {
     const tab = el('button', 'dt__tab', title);
@@ -58,7 +62,10 @@ function show(id) {
     panels[key].hidden = key !== id;
     tabs[key].setAttribute('aria-selected', String(key === id));
   }
+  showHighlight(null);
   if (id === 'dom') drawTree();
+  if (id === 'measure') measure(measured?.isConnected ? measured : document.querySelector('#todo-list .todo'));
+  if (id === 'text') readText();
 }
 
 // A count on a tab, like the red badge DevTools shows.
@@ -503,6 +510,159 @@ function showHighlight(node) {
   const box = node.getBoundingClientRect();
   Object.assign(highlight.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
   highlight.hidden = false;
+}
+
+// ── Measure: getBoundingClientRect() ─────────────────────
+
+// Point at anything in the app and see where the browser drew it. The numbers
+// are pixels from the top-left corner of the window, not of the page.
+let measureOut;
+let measured = null;
+
+function buildMeasure(panel) {
+  const toolbar = el('div', 'dt__toolbar');
+  toolbar.append(
+    el('span', 'dt__hint', 'Point at anything in the app, or measure:'),
+    toolButton('first todo', () => measure(document.querySelector('#todo-list .todo'))),
+    toolButton('Add button', () => measure(document.querySelector('#new-todo button'))),
+    toolButton('counter', () => measure(document.querySelector('#counter'))),
+  );
+  measureOut = el('div', 'measure');
+  panel.append(toolbar, measureOut);
+
+  const app = document.querySelector('.todo-app');
+  app.addEventListener('pointerover', (event) => {
+    if (!panels.measure.hidden) measure(event.target);
+  });
+  // Scroll and watch top and y change: the window moved, the element didn't.
+  addEventListener('scroll', () => {
+    if (!panels.measure.hidden && measured) measure(measured);
+  }, { passive: true });
+}
+
+function measure(node) {
+  if (!node) return;
+  measured = node;
+  const box = node.getBoundingClientRect();
+  const r = Math.round;
+  showHighlight(node);
+
+  const numbers = el('dl', 'measure__numbers');
+  for (const [key, value, hint] of [
+    ['x', box.x, 'from the left edge'],
+    ['y', box.y, 'from the top edge'],
+    ['width', box.width, ''],
+    ['height', box.height, ''],
+    ['top', box.top, '= y'],
+    ['left', box.left, '= x'],
+    ['bottom', box.bottom, '= top + height'],
+    ['right', box.right, '= left + width'],
+  ]) {
+    const row = el('div');
+    row.append(el('dt', '', key), el('dd', '', String(r(value))), el('span', 'measure__hint', hint));
+    numbers.append(row);
+  }
+
+  let note = 'Scroll the page: top and y change, because they are measured from the window.';
+  if (box.width === 0 && box.height === 0) note = 'All zeros: with display: none the element has no box, so there is nothing to measure.';
+  else if (getComputedStyle(node).visibility === 'hidden') note = 'It still has a size: visibility: hidden keeps the box, it just isn\'t painted.';
+
+  const left = el('div');
+  left.append(
+    el('code', 'measure__call', `document.querySelector('${shortName(node)}').getBoundingClientRect()`),
+    numbers,
+    el('p', 'measure__note', note),
+  );
+  measureOut.replaceChildren(left, windowMap(box));
+}
+
+// The window, shrunk, with the element's box drawn where it is.
+function windowMap(box) {
+  const scale = 200 / innerWidth;
+  const map = el('div', 'measure__map');
+  map.style.width = `${innerWidth * scale}px`;
+  map.style.height = `${innerHeight * scale}px`;
+  const shape = el('div', 'measure__box');
+  Object.assign(shape.style, {
+    left: `${box.left * scale}px`,
+    top: `${box.top * scale}px`,
+    width: `${Math.max(box.width * scale, 1)}px`,
+    height: `${Math.max(box.height * scale, 1)}px`,
+  });
+  const x = el('span', 'measure__x', `x ${Math.round(box.x)}`);
+  x.style.top = `${box.top * scale}px`;
+  x.style.width = `${Math.max(box.left * scale, 0)}px`;
+  const y = el('span', 'measure__y', `y ${Math.round(box.y)}`);
+  y.style.left = `${box.left * scale}px`;
+  y.style.height = `${Math.max(box.top * scale, 0)}px`;
+  map.append(el('span', 'measure__label', 'window'), x, y, shape);
+  return map;
+}
+
+// ── Text: textContent vs innerHTML ───────────────────────
+
+// The same string written two ways. textContent shows it as text; innerHTML
+// reads it as HTML, tags and all, and that includes tags that run code.
+const SAMPLES = [
+  'Buy <b>milk</b>',
+  '5 < 6 & 7 > 3',
+  '<img src="nope" onerror="this.closest(\'.text__out\').classList.add(\'is-ran\')">Nice photo',
+];
+let textInput;
+let textOuts;
+let textRead;
+
+function buildText(panel) {
+  const toolbar = el('div', 'dt__toolbar');
+  textInput = Object.assign(el('input', 'text__input'), { value: SAMPLES[0], spellcheck: false });
+  textInput.setAttribute('aria-label', 'A todo title');
+  textInput.addEventListener('input', writeText);
+  toolbar.append(el('span', 'dt__hint', 'A todo title:'), textInput);
+  SAMPLES.forEach((sample, i) => toolbar.append(toolButton(['bold', '< and &', 'sneaky'][i], () => {
+    textInput.value = sample;
+    writeText();
+  })));
+
+  const columns = el('div', 'text');
+  textOuts = {};
+  for (const way of ['textContent', 'innerHTML']) {
+    const column = el('section', 'text__col');
+    const out = el('div', 'text__out');
+    column.append(
+      el('code', 'text__call', `title.${way} = value`),
+      out,
+      el('p', 'text__note', way === 'textContent'
+        ? 'Shown exactly as typed. app.js writes titles this way.'
+        : 'Read as HTML: tags become elements.'),
+    );
+    textOuts[way] = out;
+    columns.append(column);
+  }
+  textRead = el('div', 'text__read');
+  panel.append(toolbar, columns, textRead);
+  writeText();
+}
+
+function writeText() {
+  textOuts.textContent.textContent = textInput.value;
+  textOuts.innerHTML.classList.remove('is-ran');
+  textOuts.innerHTML.innerHTML = textInput.value;
+  readText();
+}
+
+// Reading goes both ways too: the first todo, read each way.
+function readText() {
+  const li = document.querySelector('#todo-list .todo');
+  textRead.replaceChildren(el('p', 'text__heading', 'Reading the first todo back:'));
+  if (!li) return;
+  for (const [call, value] of [
+    ['li.textContent.trim()', li.textContent.trim().replace(/\s+/g, ' ')],
+    ['li.innerHTML', li.innerHTML.trim().replace(/\s+/g, ' ')],
+  ]) {
+    const row = el('div', 'text__row');
+    row.append(el('code', 'text__call', call), el('code', 'text__value', value));
+    textRead.append(row);
+  }
 }
 
 // ── Hide: three ways to make something go away ──────────────
