@@ -2,7 +2,7 @@
 // ?teach=1 (the studio's "teach" button). The app never imports this file.
 //
 //   Network      every request to the pretend server: method, status, time, body
-//   DOM changes  every write JavaScript made to the page (a MutationObserver)
+//   DOM tree     the page's elements as a tree, redrawn after every change
 //   Hide         change how .todo.is-hidden hides: display, visibility or opacity
 import { network, history, setSpeed, resetDatabase } from './api.js';
 
@@ -34,7 +34,7 @@ function buildDock() {
   bar.setAttribute('role', 'tablist');
   for (const [id, title, build] of [
     ['network', 'Network', buildNetwork],
-    ['dom', 'DOM changes', buildDomChanges],
+    ['dom', 'DOM tree', buildDomTree],
     ['hide', 'Hide', buildHide],
   ]) {
     const tab = el('button', 'dt__tab', title);
@@ -50,7 +50,7 @@ function buildDock() {
   dock.append(bar, ...Object.values(panels));
   document.body.append(dock, highlight);
   document.documentElement.classList.add('has-devtools');
-  show('network');
+  show('dom');
 }
 
 function show(id) {
@@ -58,6 +58,7 @@ function show(id) {
     panels[key].hidden = key !== id;
     tabs[key].setAttribute('aria-selected', String(key === id));
   }
+  if (id === 'dom') drawTree();
 }
 
 // A count on a tab, like the red badge DevTools shows.
@@ -198,31 +199,47 @@ function updateSummary() {
   badge('network', all.filter(({ response }) => !response).length);
 }
 
-// ── DOM changes ──────────────────────────────────────────
+// ── DOM tree ─────────────────────────────────────────────
 
-let domList;
-let domCount = 0;
-let domSummary;
+// The page's DOM drawn as a tree, like the walkthrough at the start. It redraws
+// after every change JavaScript makes: new nodes pop in, changed ones pulse,
+// removed ones fade out, hidden ones go dashed (they're still in the DOM).
+const SVG = 'http://www.w3.org/2000/svg';
+const SLOT = 132; // width of one leaf
+const LEVEL = 70; // height of one level
+const fromHtml = new WeakSet(); // elements that were already in todo.html
+const ids = new WeakMap(); // element → a number that stays the same between draws
+const opened = new Set(); // ids of the nodes that show their children
+let nextNodeId = 1;
+let treeRoot;
+let treeBox;
+let treeEdges;
+let treeNodes;
+let lastChange;
+let shown = new Map(); // id → { x, y, label } from the last draw
+let changed = new Set(); // ids touched by the last batch of changes
+let removed = new Set(); // ids taken out by the last batch
 
-function buildDomChanges(panel) {
+function buildDomTree(panel) {
   const toolbar = el('div', 'dt__toolbar');
-  domSummary = el('span', 'dt__summary');
-  toolbar.append(
-    toolButton('Clear', () => {
-      domList.replaceChildren();
-      domCount = 0;
-      updateDomSummary();
-    }),
-    el('span', 'dt__sep'),
-    el('span', 'dt__hint', 'Every change JavaScript made to the page. Hover a row to find the element.'),
-    domSummary,
-  );
-  domList = el('ol', 'dom');
-  panel.append(toolbar, domList);
-  updateDomSummary();
+  lastChange = el('code', 'tree__last', 'Waiting for JavaScript to change the page…');
+  toolbar.append(legend(), el('span', 'dt__sep'), lastChange);
 
-  const root = document.querySelector('.todo-app');
-  new MutationObserver(handleMutations).observe(root, {
+  treeBox = el('div', 'tree');
+  treeEdges = document.createElementNS(SVG, 'svg');
+  treeEdges.classList.add('tree__edges');
+  treeNodes = el('div', 'tree__nodes');
+  treeBox.append(treeEdges, treeNodes);
+  panel.append(toolbar, treeBox);
+
+  // Everything on the page now came from the HTML. Anything later, JavaScript made.
+  treeRoot = document.querySelector('.todo-app');
+  fromHtml.add(treeRoot);
+  treeRoot.querySelectorAll('*').forEach((node) => fromHtml.add(node));
+  opened.add(idOf(treeRoot));
+  opened.add(idOf(document.querySelector('#todo-list')));
+
+  new MutationObserver(handleMutations).observe(treeRoot, {
     childList: true,
     subtree: true,
     attributes: true,
@@ -230,25 +247,171 @@ function buildDomChanges(panel) {
     characterData: true,
     attributeFilter: ['class', 'style', 'disabled', 'aria-pressed', 'data-id'],
   });
+  drawTree();
 }
 
+function legend() {
+  const box = el('span', 'tree__legend');
+  box.append(
+    el('span', 'tnode tnode--key', 'from the HTML'),
+    el('span', 'tnode tnode--key tnode--js', 'made by JavaScript'),
+    el('span', 'tnode tnode--key is-hidden', 'hidden'),
+  );
+  return box;
+}
+
+function idOf(node) {
+  if (!ids.has(node)) ids.set(node, nextNodeId++);
+  return ids.get(node);
+}
+
+// JavaScript changed the page: note what, then draw the tree again.
 function handleMutations(records) {
   const cause = performance.now() - lastResponse.at < 40 ? `after ${lastResponse.method} ${lastResponse.url} · ${lastResponse.status || 'failed'}` : '';
   const lines = records.flatMap(describeRecord).filter(Boolean);
-  if (!lines.length) return;
-  const group = el('li', 'dom__group');
-  if (cause) group.append(el('p', 'dom__cause', cause));
-  for (const { kind, code, node } of lines) {
-    const row = el('div', `dom__row dom__row--${kind}`);
-    row.append(el('span', 'dom__kind', kind), el('code', 'dom__code', code));
-    row.addEventListener('pointerenter', () => showHighlight(node));
-    row.addEventListener('pointerleave', () => showHighlight(null));
-    group.append(row);
+  if (lines.length) {
+    // Name the element that came or went, if any; it's the change that matters most.
+    const main = lines.find((line) => ['add', 'remove', 'swap'].includes(line.kind)) ?? lines.at(-1);
+    const more = lines.length > 1 ? `  (+${lines.length - 1} more)` : '';
+    lastChange.textContent = `${main.code}${more}${cause ? `   ${cause}` : ''}`;
   }
-  domList.append(group);
-  domList.scrollTop = domList.scrollHeight;
-  domCount += lines.length;
-  updateDomSummary();
+  changed = new Set();
+  removed = new Set();
+  for (const record of records) {
+    const target = record.type === 'characterData' ? record.target.parentElement : record.target;
+    if (record.type !== 'childList' || [...record.addedNodes, ...record.removedNodes].every((n) => n.nodeType === Node.TEXT_NODE)) {
+      changed.add(idOf(target));
+    }
+    record.removedNodes.forEach((node) => node.nodeType === Node.ELEMENT_NODE && removed.add(idOf(node)));
+  }
+  drawTree();
+}
+
+// Turn the real DOM into { element, label, children } for drawing.
+function toTree(element, depth) {
+  const id = idOf(element);
+  const kids = element.tagName === 'svg' ? [] : [...element.children];
+  const isOpen = opened.has(id);
+  return {
+    id,
+    element,
+    depth,
+    label: shortName(element),
+    caption: element.matches('li, .todo__title, h1, #counter') ? element.textContent.trim() : '',
+    more: isOpen ? 0 : kids.length,
+    children: isOpen ? kids.map((kid) => toTree(kid, depth + 1)) : [],
+  };
+}
+
+// Place the leaves side by side, then each parent over the middle of its children.
+function layout(root) {
+  let leaves = 0;
+  let depth = 0;
+  const place = (node) => {
+    node.y = 30 + node.depth * LEVEL;
+    depth = Math.max(depth, node.depth);
+    if (node.children.length) {
+      node.children.forEach(place);
+      node.x = (node.children[0].x + node.children.at(-1).x) / 2;
+    } else {
+      node.x = SLOT / 2 + leaves++ * SLOT;
+    }
+  };
+  place(root);
+  return { width: leaves * SLOT, height: 30 + depth * LEVEL + 50 };
+}
+
+function drawTree() {
+  if (!treeBox) return;
+  const root = toTree(treeRoot, 0);
+  const size = layout(root);
+  const shift = Math.max(0, (treeBox.clientWidth - size.width) / 2);
+  const pills = [];
+  const edges = [];
+  const next = new Map();
+
+  const walk = (node, parent) => {
+    node.x += shift;
+    next.set(node.id, { x: node.x, y: node.y, label: node.label });
+    pills.push(nodePill(node, !shown.has(node.id)));
+    if (parent) edges.push(edgePath(parent, node));
+    node.children.forEach((child) => walk(child, node));
+  };
+  walk(root, null);
+
+  // What was just removed fades out where it stood.
+  for (const id of removed) {
+    const old = shown.get(id);
+    if (!old || next.has(id)) continue;
+    const ghost = el('span', 'tnode tnode--js is-removed', old.label);
+    Object.assign(ghost.style, { left: `${old.x}px`, top: `${old.y}px` });
+    pills.push(ghost);
+  }
+  removed = new Set();
+
+  const width = Math.max(size.width + shift * 2, treeBox.clientWidth);
+  treeEdges.setAttribute('width', width);
+  treeEdges.setAttribute('height', size.height);
+  Object.assign(treeNodes.style, { width: `${width}px`, height: `${size.height}px` });
+  treeEdges.replaceChildren(...edges);
+  treeNodes.replaceChildren(...pills);
+  shown = next;
+  changed = new Set();
+}
+
+function nodePill(node, isNew) {
+  const { element } = node;
+  const pill = el('button', 'tnode');
+  pill.type = 'button';
+  pill.classList.toggle('tnode--js', !fromHtml.has(element));
+  pill.classList.toggle('is-new', isNew && shown.size > 0);
+  pill.classList.toggle('is-changed', changed.has(node.id));
+  const hiddenBy = howHidden(element);
+  if (hiddenBy) {
+    pill.classList.add('is-hidden');
+    pill.dataset.hidden = hiddenBy;
+  }
+  pill.append(el('span', 'tnode__label', node.label));
+  if (node.more) pill.append(el('span', 'tnode__more', `+${node.more}`));
+  if (node.caption) pill.append(el('span', 'tnode__caption', node.caption));
+  Object.assign(pill.style, { left: `${node.x}px`, top: `${node.y}px` });
+
+  const canOpen = element.children.length > 0 && element.tagName !== 'svg';
+  pill.title = canOpen ? `${node.label}: click to ${opened.has(node.id) ? 'close' : 'open'}` : node.label;
+  pill.addEventListener('click', () => {
+    if (!canOpen) return;
+    opened.has(node.id) ? opened.delete(node.id) : opened.add(node.id);
+    drawTree();
+  });
+  pill.addEventListener('pointerenter', () => showHighlight(element));
+  pill.addEventListener('pointerleave', () => showHighlight(null));
+  return pill;
+}
+
+// A right-angled line from the bottom of the parent to the top of the child.
+function edgePath(parent, child) {
+  const mid = (parent.y + child.y) / 2;
+  const path = document.createElementNS(SVG, 'path');
+  path.setAttribute('d', `M${parent.x} ${parent.y + 14} V${mid} H${child.x} V${child.y - 14}`);
+  path.setAttribute('class', `tree__edge${fromHtml.has(child.element) ? '' : ' tree__edge--js'}`);
+  return path;
+}
+
+// "display: none", "visibility: hidden" or "opacity: 0", if the element is hidden.
+function howHidden(element) {
+  const style = getComputedStyle(element);
+  if (style.display === 'none') return 'display: none';
+  if (style.visibility === 'hidden') return 'visibility: hidden';
+  if (style.opacity === '0') return 'opacity: 0';
+  return '';
+}
+
+// li, ul#todo-list, span.todo__title: the name you'd see in Elements.
+function shortName(node) {
+  const tag = node.tagName.toLowerCase();
+  if (node.id) return `${tag}#${node.id}`;
+  const first = [...node.classList].find((c) => !c.startsWith('is-'));
+  return first ? `${tag}.${first}` : tag;
 }
 
 // Turn one MutationRecord into lines a person can read, as the JS that made them.
@@ -293,10 +456,6 @@ function nameOf(node) {
   if (node.dataset.id) name += `[data-id="${node.dataset.id}"]`;
   if (node.dataset.filter) name += `[data-filter="${node.dataset.filter}"]`;
   return name;
-}
-
-function updateDomSummary() {
-  domSummary.textContent = `${domCount} change${domCount === 1 ? '' : 's'}`;
 }
 
 // The purple box over an element, while you hover its row.
@@ -361,6 +520,7 @@ function buildHide(panel) {
 // Swap the declaration, show the rule as it is now, and filter so you can see it.
 function chooseWay(way, rule, filterToo = true) {
   override.textContent = way.id === 'display' ? '' : `.todo.is-hidden { display: flex; ${way.css}; }`;
+  drawTree();
   rule.textContent = `.todo.is-hidden {\n  ${way.css};\n}`;
   panels.hide.querySelectorAll('.hide__row').forEach((row) => row.classList.toggle('is-current', row.dataset.way === way.id));
   const pressed = document.querySelector('[data-filter][aria-pressed="true"]');
