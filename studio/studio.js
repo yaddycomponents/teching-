@@ -5,9 +5,10 @@ import { highlightLines, languageOf } from './highlight.js';
 import { mapHtml, htmlEntryAt, htmlEntryFor, mapCss, cssRuleAt, jsSelectorAt, queryAll } from './sourcemap.js';
 import { createOverlay, describe } from './inspect.js';
 
-// The files to show, in the order a lesson reads them. Missing ones are dimmed
-// (an early checkpoint doesn't have storage.js yet, for example).
-const TREE = [
+// The projects the studio can open. Each has its files, in the order a lesson reads
+// them (missing ones are dimmed: an early checkpoint doesn't have storage.js yet),
+// its HTML page, and the file to show first.
+const MY_DAY_TREE = [
   'index.html',
   'styles.css',
   'data.json',
@@ -21,6 +22,23 @@ const TREE = [
   'NOTES.template.md',
   'BUG-HUNT.md',
 ];
+
+const PROJECTS = {
+  'my-day': { name: 'my-day', repo: 'day1-my-day', html: 'index.html', tree: MY_DAY_TREE, first: 'js/render.js', folders: ['js'] },
+  todo: {
+    name: 'todo',
+    repo: 'todo',
+    html: 'todo.html',
+    tree: ['todo.html', { folder: 'todo', open: true, files: ['app.js', 'api.js', 'todo.css', 'devtools.js', 'devtools.css'] }],
+    first: 'todo/app.js',
+    folders: ['todo'],
+  },
+};
+
+// The project that's open now.
+function project() {
+  return PROJECTS[prefs.project] ?? PROJECTS['my-day'];
+}
 
 const ICONS = { js: 'JS', css: '#', html: '<>', json: '{}', md: 'M↓', text: '≡' };
 const SAVE_KEY = 'studio';
@@ -55,6 +73,8 @@ function loadPrefs() {
     codeSize: 14,
     browserShare: 0.46,
     openFolders: ['js'],
+    project: 'my-day',
+    saved: {}, // per project: its tabs, active file, address and open folders
   };
   try {
     return { ...fallback, ...JSON.parse(localStorage.getItem(SAVE_KEY)) };
@@ -72,7 +92,7 @@ function savePrefs() {
 
 // Every path in the tree, folders flattened.
 function allPaths() {
-  return TREE.flatMap((item) => (typeof item === 'string' ? [item] : item.files.map((file) => `${item.folder}/${file}`)));
+  return project().tree.flatMap((item) => (typeof item === 'string' ? [item] : item.files.map((file) => `${item.folder}/${file}`)));
 }
 
 // Fetch one file fresh from the server, or null if it isn't there.
@@ -96,7 +116,7 @@ async function loadAll() {
 
 // Draw the file tree.
 function renderTree() {
-  const items = TREE.map((item) => (typeof item === 'string' ? fileItem(item, 0) : folderItem(item)));
+  const items = project().tree.map((item) => (typeof item === 'string' ? fileItem(item, 0) : folderItem(item)));
   $('tree').replaceChildren(...items);
 }
 
@@ -148,6 +168,34 @@ function toggleFolder(folder) {
   prefs.openFolders = [...open];
   savePrefs();
   renderTree();
+}
+
+// ── projects ─────────────────────────────────────────────
+
+// Open another project: keep this one's tabs and address, restore the other's.
+async function switchProject(key) {
+  if (key === prefs.project) return;
+  rememberScroll();
+  prefs.saved[prefs.project] = { tabs: prefs.tabs, active: prefs.active, url: prefs.url, openFolders: prefs.openFolders };
+  const next = PROJECTS[key];
+  const saved = prefs.saved[key] ?? { tabs: [next.first], active: next.first, url: next.html, openFolders: next.folders };
+  Object.assign(prefs, saved, { project: key });
+  savePrefs();
+  showProject();
+  navigate(prefs.url);
+  await loadAll();
+  renderEditor();
+  $('code').scrollTop = scrolls.get(prefs.active) ?? 0;
+}
+
+// The project's name in the switcher, the title bar and the status bar.
+function showProject() {
+  const { name, repo } = project();
+  document.querySelectorAll('[data-project]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.project === prefs.project)));
+  document.querySelector('.titlebar__title').innerHTML = `${name} — <b>studio</b>`;
+  document.querySelector('.status__branch').textContent = `⑂ ${repo}`;
+  document.title = `${name} — studio`;
+  $('address-input').value = prefs.url;
 }
 
 // ── editor ───────────────────────────────────────────────
@@ -274,7 +322,7 @@ function renderStatus() {
 
 // The app's address with the teach flag set from the toggle.
 function appUrl(path) {
-  const url = new URL(path || 'index.html', location.href);
+  const url = new URL(path || project().html, location.href);
   url.searchParams.set('teach', prefs.teach ? '1' : '0');
   return url.pathname + url.search + url.hash;
 }
@@ -529,20 +577,21 @@ function hookInspect(win) {
 
 // Where an element on the page was written in index.html.
 function sourceOf(element) {
-  if (!texts.get('index.html')) return null;
-  return htmlEntryFor(mapFor('index.html'), element);
+  const html = project().html;
+  if (!texts.get(html)) return null;
+  return htmlEntryFor(mapFor(html), element);
 }
 
 // Inspect hover: box the element and point at its line in index.html.
 function inspectHover(element) {
   if (overlay.elements()[0] === element) return;
   const found = sourceOf(element);
-  overlay.show([element], found ? `index.html:${found.entry.start}` : '');
+  overlay.show([element], found ? `${project().html}:${found.entry.start}` : '');
   const where = found
-    ? `index.html:${found.entry.start}${found.exact ? '' : ` (inside ${found.entry.tag})`}`
-    : 'made by JavaScript, not in index.html';
+    ? `${project().html}:${found.entry.start}${found.exact ? '' : ` (inside ${found.entry.tag})`}`
+    : `made by JavaScript, not in ${project().html}`;
   showLink(describe(element), 1, `⌖ ${describe(element)} → ${where}`);
-  if (found && prefs.active === 'index.html') {
+  if (found && prefs.active === project().html) {
     const row = $('code').children[found.entry.start - 1];
     markLine(row);
     row?.scrollIntoView({ block: 'nearest' });
@@ -556,7 +605,7 @@ function inspectPick(event) {
   const found = sourceOf(event.target);
   setInspecting(false);
   if (!found) return;
-  openFile('index.html');
+  openFile(project().html);
   const row = $('code').children[found.entry.start - 1];
   row?.scrollIntoView({ block: 'center' });
   markLine(row);
@@ -739,13 +788,14 @@ function bindEvents() {
   $('code').addEventListener('mouseleave', handleCodeLeave);
   $('code').addEventListener('click', handleCodeClick);
   $('inspect').addEventListener('click', () => setInspecting(!inspecting));
+  document.querySelectorAll('[data-project]').forEach((b) => b.addEventListener('click', () => switchProject(b.dataset.project)));
   window.addEventListener('resize', () => overlay.draw());
 }
 
 // Restore the last session, load the files, then start the app and the watcher.
 async function start() {
   $('address-host').textContent = `${location.host}/`;
-  $('address-input').value = prefs.url;
+  showProject();
   $('teach-toggle').setAttribute('aria-pressed', String(prefs.teach));
   applyBrowserShare();
   zoom(0);

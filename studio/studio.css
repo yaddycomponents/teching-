@@ -176,14 +176,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
   letter-spacing: .14em;
   text-transform: uppercase;
 }
-.explorer__repo {
-  margin: 0;
-  padding: 4px 12px;
-  color: var(--text);
+/* my-day / todo: which project the explorer, editor and browser show */
+.explorer__projects {
+  display: flex;
+  gap: 2px;
+  margin: 0 10px 6px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--crust, rgba(0, 0, 0, .2));
+}
+.explorer__projects button {
+  flex: 1;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--subtext, inherit);
   font-family: var(--font-code);
   font-size: 12px;
   font-weight: 600;
+  cursor: pointer;
 }
+.explorer__projects button:hover { color: var(--text); }
+.explorer__projects button[aria-pressed='true'] { background: var(--surface0, rgba(255, 255, 255, .08)); color: var(--text); }
 .chev { color: var(--mauve); display: inline-block; width: 12px; }
 
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
