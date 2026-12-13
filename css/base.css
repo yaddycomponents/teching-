@@ -1,0 +1,72 @@
+/* Base: the colours and fonts every other file uses, and a few resets.
+   Layout and data follow the Frontend Mentor "Time tracking dashboard".
+   TODO(assets): check spacing against assets/style-guide.md once the starter files are in. */
+
+:root {
+  --bg: #f9fafb;
+  --surface: #ffffff;
+  --border: #eaecf0;
+  --border-strong: #d0d5dd;
+
+  --muted: #667085;
+  --text: #344054;
+  --text-strong: #101828;
+  --accent: #7f56d9;
+  --error: #d92d20;
+
+  /* One colour per activity */
+  --work: #ef6820;
+  --play: #2e90fa;
+  --study: #f04438;
+  --exercise: #17b26a;
+  --social: #7a5af8;
+  --self-care: #ee46bc;
+
+  --font: 'Inter', system-ui, sans-serif;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgb(16 24 40 / 0.1), 0 1px 2px rgb(16 24 40 / 0.06);
+  --gap: 24px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Hidden on screen, still read out by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

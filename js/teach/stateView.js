@@ -1,6 +1,7 @@
 // Panel: the state object, with the keys that just changed lit up.
-import { bus } from '../bus.js';
-import { getState } from '../state.js';
+// The app doesn't tell us anything: we read its exported `state`, and look again
+// whenever render() changes the page.
+import { state } from '../app.js';
 import { el } from './ui.js';
 
 export const stateView = {
@@ -20,14 +21,35 @@ function mount(body) {
   json = el('pre', 'state__json');
   body.append(formula, lastAction, json);
 
-  draw(getState(), []);
-  bus.addEventListener('state:change', ({ detail }) => {
-    const changed = detail.changedKeys.join(', ') || 'nothing (it already had that value)';
-    lastAction.textContent = `Last action: ${detail.reason} → changed ${changed}`;
+  let before = snapshot();
+  let reason = 'data.json loaded';
+  draw(state, []);
+
+  // Remember what was clicked, so we can say why the state changed.
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('main button');
+    if (button) reason = `clicked ${button.textContent.trim()}`;
+  }, true);
+
+  // render() wrote to the page: compare the state with last time.
+  const look = () => {
+    const now = snapshot();
+    const changedKeys = Object.keys(now).filter((key) => now[key] !== before[key]);
+    before = now;
+    const changed = changedKeys.join(', ') || 'nothing (it already had that value)';
+    lastAction.textContent = `Last action: ${reason} → changed ${changed}`;
     flash(lastAction);
-    draw(detail.state, detail.changedKeys);
+    draw(state, changedKeys);
     showFirstChange(body);
-  });
+    reason = 'page update';
+  };
+  const main = document.querySelector('main');
+  new MutationObserver(look).observe(main, { childList: true, subtree: true, attributeFilter: ['aria-pressed'] });
+}
+
+// Each key of the state as text, to spot which ones changed.
+function snapshot() {
+  return Object.fromEntries(Object.entries(state).map(([key, value]) => [key, JSON.stringify(value)]));
 }
 
 // Print each top-level key on its own line, highlighting the changed ones.

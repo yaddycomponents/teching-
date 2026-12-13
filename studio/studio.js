@@ -5,33 +5,29 @@ import { highlightLines, languageOf } from './highlight.js';
 import { mapHtml, htmlEntryAt, htmlEntryFor, mapCss, cssRuleAt, jsSelectorAt, queryAll } from './sourcemap.js';
 import { createOverlay, describe } from './inspect.js';
 
-// The projects the studio can open. Each has its files, in the order a lesson reads
-// them (missing ones are dimmed: an early checkpoint doesn't have storage.js yet),
-// its HTML page, and the file to show first.
+// The projects the studio can open. Each lists only the files interns write, in the
+// order a lesson reads them; the teaching code (js/teach, the todo's pretend server
+// and DevTools) stays out of sight. A file the checkpoint doesn't have isn't shown.
 const MY_DAY_TREE = [
   'index.html',
   'styles.css',
+  { folder: 'css', open: true, files: ['base.css', 'layout.css', 'profile.css', 'cards.css', 'today.css'] },
   'data.json',
-  { folder: 'js', open: true, files: ['app.js', 'state.js', 'render.js', 'api.js', 'storage.js', 'bus.js'] },
-  {
-    folder: 'js/teach',
-    open: false,
-    files: ['panel.js', 'ui.js', 'loadTimeline.js', 'whereItRuns.js', 'domWatch.js', 'eventPath.js', 'netLog.js', 'storageView.js', 'stateView.js', 'teach.css'],
-  },
+  { folder: 'js', open: true, files: ['app.js', 'render.js', 'api.js', 'storage.js'] },
   'README.md',
   'NOTES.template.md',
   'BUG-HUNT.md',
 ];
 
 const PROJECTS = {
-  'my-day': { name: 'my-day', repo: 'day1-my-day', html: 'index.html', tree: MY_DAY_TREE, first: 'js/render.js', folders: ['js'] },
+  'my-day': { name: 'my-day', repo: 'day1-my-day', html: 'index.html', tree: MY_DAY_TREE, first: 'js/render.js', folders: ['js', 'css'] },
   todo: {
     name: 'todo',
     repo: 'todo',
     html: 'todo.html',
-    tree: ['todo.html', { folder: 'todo', open: true, files: ['app.js', 'api.js', 'todo.css', 'devtools.js', 'devtools.css'] }],
+    tree: ['todo.html', { folder: 'todo', open: true, files: ['app.js', 'todo.css'] }, { folder: 'todo/css', open: true, files: ['base.css', 'form.css', 'list.css'] }],
     first: 'todo/app.js',
-    folders: ['todo'],
+    folders: ['todo', 'todo/css'],
   },
 };
 
@@ -72,7 +68,7 @@ function loadPrefs() {
     console: false,
     codeSize: 14,
     browserShare: 0.46,
-    openFolders: ['js'],
+    openFolders: ['js', 'css'],
     project: 'my-day',
     saved: {}, // per project: its tabs, active file, address and open folders
   };
@@ -114,9 +110,16 @@ async function loadAll() {
 
 // ── explorer ─────────────────────────────────────────────
 
-// Draw the file tree.
+// Draw the file tree, leaving out files this checkpoint doesn't have.
 function renderTree() {
-  const items = project().tree.map((item) => (typeof item === 'string' ? fileItem(item, 0) : folderItem(item)));
+  const exists = (path) => texts.get(path) !== null;
+  const items = project()
+    .tree.map((item) => {
+      if (typeof item === 'string') return exists(item) ? fileItem(item, 0) : null;
+      const files = item.files.filter((file) => exists(`${item.folder}/${file}`));
+      return files.length ? folderItem({ ...item, files }) : null;
+    })
+    .filter(Boolean);
   $('tree').replaceChildren(...items);
 }
 
@@ -184,8 +187,18 @@ async function switchProject(key) {
   showProject();
   navigate(prefs.url);
   await loadAll();
+  pruneTabs();
   renderEditor();
   $('code').scrollTop = scrolls.get(prefs.active) ?? 0;
+}
+
+// Close tabs for files that aren't in the explorer (an old save, or a file this
+// checkpoint doesn't have), and open the project's first file if none are left.
+function pruneTabs() {
+  prefs.tabs = prefs.tabs.filter((path) => texts.get(path) != null);
+  if (!prefs.tabs.length && texts.get(project().first) != null) prefs.tabs = [project().first];
+  if (!prefs.tabs.includes(prefs.active)) prefs.active = prefs.tabs[0] ?? null;
+  savePrefs();
 }
 
 // The project's name in the switcher, the title bar and the status bar.
@@ -808,8 +821,7 @@ async function start() {
 
   navigate(prefs.url);
   await loadAll();
-  prefs.tabs = prefs.tabs.filter((path) => texts.has(path));
-  if (!prefs.tabs.includes(prefs.active)) prefs.active = prefs.tabs[0] ?? null;
+  pruneTabs();
   renderEditor();
   startLiveWatch();
 }

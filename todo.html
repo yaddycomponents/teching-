@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <!-- One stylesheet: todo.css @imports the files in todo/css/. -->
   <link rel="stylesheet" href="todo/todo.css">
 </head>
 <body>
@@ -27,20 +28,15 @@
       <button type="button" data-filter="done" aria-pressed="false">Done</button>
     </div>
 
-    <!-- Empty on purpose: JavaScript fills it after GET /api/todos answers. -->
+    <!-- Empty on purpose: JavaScript fills it from the server. -->
     <ul id="todo-list" class="todo-list"></ul>
-
-    <p id="status" class="status" aria-live="polite"></p>
   </main>
 
-  <!-- The blueprint for one todo. JavaScript clones it once per todo. -->
+  <!-- The blueprint for one todo. JavaScript copies it for each one. -->
   <template id="todo-template">
     <li class="todo">
       <input type="checkbox" class="todo__check" aria-label="Done">
       <span class="todo__title"></span>
-      <button type="button" class="todo__rename" aria-label="Rename">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg>
-      </button>
       <button type="button" class="todo__delete" aria-label="Delete">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg>
       </button>
@@ -48,7 +44,8 @@
   </template>
 
   <script type="module" src="todo/app.js"></script>
-  <!-- DevTools for teaching: only with ?teach=1 (the studio's "teach" button). -->
+
+  <!-- DevTools for class, under the page. Add ?teach=0 to hide it. -->
   <script type="module" src="todo/devtools.js"></script>
 </body>
 </html>
