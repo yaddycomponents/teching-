@@ -228,6 +228,16 @@ let changed = new Set(); // ids touched by the last batch of changes
 let removed = new Set(); // ids taken out by the last batch
 
 function buildDomTree(panel) {
+  const updates = el('div', 'dt__toolbar');
+  updateResult = el('span', 'tree__result');
+  updates.append(
+    el('span', 'dt__hint', 'Tick the first todo by:'),
+    updateButton('changing one element', changeOne),
+    updateButton('rebuilding the list', rebuildList),
+    updateButton('reloading the page', reloadPage),
+    updateResult,
+  );
+
   const toolbar = el('div', 'dt__toolbar');
   lastChange = el('code', 'tree__last', 'Waiting for JavaScript to change the page…');
   toolbar.append(
@@ -244,7 +254,7 @@ function buildDomTree(panel) {
   treeEdges.classList.add('tree__edges');
   treeNodes = el('div', 'tree__nodes');
   treeBox.append(treeEdges, treeNodes);
-  panel.append(toolbar, treeBox);
+  panel.append(updates, toolbar, treeBox);
 
   // Everything on the page now came from the HTML. Anything later, JavaScript made.
   treeRoot = document.querySelector('.todo-app');
@@ -252,6 +262,13 @@ function buildDomTree(panel) {
   treeRoot.querySelectorAll('*').forEach((node) => fromHtml.add(node));
   opened.add(idOf(treeRoot));
   opened.add(idOf(document.querySelector('#todo-list')));
+
+  // Just reloaded by the button below: say what that cost, and pop every node in.
+  if (sessionStorage.getItem('dt-reloaded')) {
+    sessionStorage.removeItem('dt-reloaded');
+    popAll = true;
+    say('reload', 'The browser threw the whole page away: it fetched todo.html again, ran app.js again and asked the server for every todo. Every node in the tree is new, and anything typed in the box is gone.');
+  }
 
   new MutationObserver(handleMutations).observe(treeRoot, {
     childList: true,
@@ -290,6 +307,74 @@ function updateHideButtons() {
     button.setAttribute('aria-pressed', String(li?.style[property] === value));
     button.disabled = !li;
   }
+}
+
+// ── Three ways to show one change ──
+// Ticking a todo changes one thing. How much of the page should change with it?
+let updateResult;
+let popAll = false;
+
+function updateButton(label, onClick) {
+  const button = el('button', 'dt__try', label);
+  button.type = 'button';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function say(kind, text) {
+  updateResult.className = `tree__result is-${kind}`;
+  updateResult.textContent = text;
+}
+
+function firstTodo() {
+  return document.querySelector('#todo-list .todo');
+}
+
+// What app.js does, and what React does for you: change only that <li>.
+function changeOne() {
+  const li = firstTodo();
+  if (!li) return;
+  li.querySelector('.todo__check').click();
+  const others = document.querySelectorAll('#todo-list .todo').length - 1;
+  say('one', `1 <li> changed (a class and a checkbox). The other ${others} are the same elements as before. app.js does this by hand; React works out the same small change for you.`);
+}
+
+// What a page that redraws everything does: throw the <li>s away, make them again.
+function rebuildList() {
+  const li = firstTodo();
+  if (!li) return;
+  afterTick(li, () => {
+    const list = document.querySelector('#todo-list');
+    const items = [...list.children];
+    list.replaceChildren(...items.map((item) => {
+      const copy = item.cloneNode(true);
+      // cloneNode copies attributes, not what the user did: put the tick back.
+      copy.querySelector('.todo__check').checked = item.querySelector('.todo__check').checked;
+      return copy;
+    }));
+    say('all', `${items.length} <li>s thrown away and made again, for one tick. Same picture, but the browser redid all of it, and focus or anything typed inside would be lost.`);
+  });
+}
+
+// Tick the todo, then run fn once app.js has shown the server's answer.
+function afterTick(li, fn) {
+  const watch = new MutationObserver(() => {
+    watch.disconnect();
+    fn();
+  });
+  watch.observe(li, { attributes: true, attributeFilter: ['class'] });
+  li.querySelector('.todo__check').click();
+}
+
+// The biggest hammer: reload, and everything starts again from nothing.
+function reloadPage() {
+  const reload = () => {
+    sessionStorage.setItem('dt-reloaded', '1');
+    location.reload();
+  };
+  const li = firstTodo();
+  if (li) afterTick(li, reload);
+  else reload();
 }
 
 function legend() {
@@ -400,6 +485,8 @@ function drawTree() {
   shown = next;
   changed = new Set();
   updateHideButtons();
+  // After a reload, keep popping nodes in until the todos have arrived.
+  if (popAll && document.querySelector('#todo-list .todo')) popAll = false;
 }
 
 function nodePill(node, isNew) {
@@ -407,7 +494,7 @@ function nodePill(node, isNew) {
   const pill = el('button', 'tnode');
   pill.type = 'button';
   pill.classList.toggle('tnode--js', !fromHtml.has(element));
-  pill.classList.toggle('is-new', isNew && shown.size > 0);
+  pill.classList.toggle('is-new', isNew && (shown.size > 0 || popAll));
   pill.classList.toggle('is-changed', changed.has(node.id));
   const hiddenBy = howHidden(element);
   if (hiddenBy) {
