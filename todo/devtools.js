@@ -3,9 +3,8 @@
 //
 //   Network      every request to the pretend server: method, status, time, body
 //   DOM changes  every write JavaScript made to the page (a MutationObserver)
-//   Hide         display: none vs visibility: hidden vs opacity: 0 vs remove()
+//   Hide         change how .todo.is-hidden hides: display, visibility or opacity
 import { network, history, setSpeed, resetDatabase } from './api.js';
-import { setHideMethod, getFilter } from './app.js';
 
 const TEACH = new URLSearchParams(location.search).get('teach') !== '0';
 
@@ -311,51 +310,61 @@ function showHighlight(node) {
   highlight.hidden = false;
 }
 
-// ── Hide: four ways to make something go away ──────────────
+// ── Hide: three ways to make something go away ──────────────
 
+// app.js only adds the class .is-hidden; css/list.css says how it hides. Here you
+// swap that one declaration, like editing it in DevTools → Styles.
 const WAYS = [
-  { id: 'display', code: "li.style.display = 'none'", space: false, dom: true, click: false, reader: false },
-  { id: 'visibility', code: "li.style.visibility = 'hidden'", space: true, dom: true, click: false, reader: false },
-  { id: 'opacity', code: "li.style.opacity = '0'", space: true, dom: true, click: true, reader: true },
-  { id: 'remove', code: 'li.remove()', space: false, dom: false, click: false, reader: false },
+  { id: 'display', css: 'display: none', space: false, dom: true, click: false, reader: false },
+  { id: 'visibility', css: 'visibility: hidden', space: true, dom: true, click: false, reader: false },
+  { id: 'opacity', css: 'opacity: 0', space: true, dom: true, click: true, reader: true },
+  { id: 'remove', css: 'li.remove()  (what Delete does)', space: false, dom: false, click: false, reader: false, info: true },
 ];
+
+const override = el('style');
 
 function buildHide(panel) {
   const toolbar = el('div', 'dt__toolbar');
-  toolbar.append(el('span', 'dt__hint', 'Pick a way, then use the Active or Done filter. Watch the list, and the DOM changes tab.'));
+  toolbar.append(el('span', 'dt__hint', 'Pick a way, then press Active or Done in the app. Done todos get the class .is-hidden.'));
 
+  const rule = el('pre', 'hide__rule');
   const table = el('table', 'hide');
   const head = el('tr');
-  for (const title of ['', 'JavaScript', 'Keeps its space', 'Still in the DOM', 'Can be clicked', 'Screen readers']) head.append(el('th', '', title));
+  for (const title of ['', '.todo.is-hidden { … }', 'Keeps its space', 'Still in the DOM', 'Can be clicked', 'Screen readers']) head.append(el('th', '', title));
   table.append(el('thead'), el('tbody'));
   table.tHead.append(head);
 
   for (const way of WAYS) {
-    const row = el('tr', 'hide__row');
-    const radio = Object.assign(el('input'), { type: 'radio', name: 'hide-way', value: way.id, checked: way.id === 'display' });
-    radio.setAttribute('aria-label', way.code);
+    const row = el('tr', `hide__row${way.info ? ' is-info' : ''}`);
+    row.dataset.way = way.id;
     const pick = el('td');
-    pick.append(radio);
-    row.append(pick, Object.assign(el('td'), { innerHTML: `<code>${way.code}</code>` }));
+    if (!way.info) {
+      const radio = Object.assign(el('input'), { type: 'radio', name: 'hide-way', value: way.id, checked: way.id === 'display' });
+      radio.setAttribute('aria-label', way.css);
+      pick.append(radio);
+      row.addEventListener('click', () => {
+        radio.checked = true;
+        chooseWay(way, rule);
+      });
+    }
+    const code = el('td');
+    code.append(el('code', '', way.css));
+    row.append(pick, code);
     for (const key of ['space', 'dom', 'click', 'reader']) row.append(el('td', way[key] ? 'is-yes' : 'is-no', way[key] ? 'yes' : 'no'));
-    row.addEventListener('click', () => {
-      radio.checked = true;
-      chooseWay(way.id);
-    });
     table.tBodies[0].append(row);
   }
-  panel.append(toolbar, table);
-  markWay('display');
+  document.head.append(override);
+  panel.append(toolbar, table, rule);
+  chooseWay(WAYS[0], rule, false);
 }
 
-function chooseWay(id) {
-  setHideMethod(id);
-  markWay(id);
-  if (getFilter() === 'all') document.querySelector('[data-filter="active"]').click();
-}
-
-function markWay(id) {
-  panels.hide.querySelectorAll('.hide__row').forEach((row) => row.classList.toggle('is-current', row.querySelector('input').value === id));
+// Swap the declaration, show the rule as it is now, and filter so you can see it.
+function chooseWay(way, rule, filterToo = true) {
+  override.textContent = way.id === 'display' ? '' : `.todo.is-hidden { display: flex; ${way.css}; }`;
+  rule.textContent = `.todo.is-hidden {\n  ${way.css};\n}`;
+  panels.hide.querySelectorAll('.hide__row').forEach((row) => row.classList.toggle('is-current', row.dataset.way === way.id));
+  const pressed = document.querySelector('[data-filter][aria-pressed="true"]');
+  if (filterToo && pressed?.dataset.filter === 'all') document.querySelector('[data-filter="active"]').click();
 }
 
 // ── shared ───────────────────────────────────────────────

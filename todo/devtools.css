@@ -122,6 +122,9 @@
 .hide code { color: #881280; }
 .hide .is-yes { color: #1f1f1f; font-weight: 600; }
 .hide .is-no { color: #9aa0a6; }
+.hide__row.is-info { cursor: default; color: #5f6368; }
+.hide__row.is-info:hover { background: none; }
+.hide__rule { margin: 10px; padding: 8px 10px; border: 1px solid #e0e0e0; border-radius: 4px; color: #881280; }
 
 /* the box over the element whose row you're hovering */
 .dt-highlight {

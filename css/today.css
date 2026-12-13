@@ -1,0 +1,55 @@
+/* Today: a read-only list of tasks from DummyJSON. */
+
+.today {
+  margin-top: 48px;
+}
+
+.today__title {
+  margin-bottom: 12px;
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.task-list {
+  min-height: 56px;
+  margin: 0;
+  padding: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+}
+
+.task__box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.task.is-done .task__box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.task.is-done .task__box::after {
+  content: '✓';
+}
+
+.task.is-done .task__text {
+  color: var(--muted);
+  text-decoration: line-through;
+}

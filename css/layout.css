@@ -1,0 +1,29 @@
+/* Layout: one column on phones, two on tablets, profile + three columns on desktop. */
+
+.page {
+  width: min(100% - 40px, 1110px);
+  margin: 0 auto;
+  padding: 64px 0;
+}
+
+.dashboard,
+.grid {
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard {
+    grid-template-columns: 260px 1fr;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

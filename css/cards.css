@@ -1,0 +1,75 @@
+/* Activity cards. render() copies the <template> once per activity and adds a
+   class like .work or .self-care, which picks the colour. */
+
+.card {
+  --card-colour: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px 24px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--card-colour);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.card.work { --card-colour: var(--work); }
+.card.play { --card-colour: var(--play); }
+.card.study { --card-colour: var(--study); }
+.card.exercise { --card-colour: var(--exercise); }
+.card.social { --card-colour: var(--social); }
+.card.self-care { --card-colour: var(--self-care); }
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* TODO(assets): the activity's icon-*.svg could replace this dot. */
+.card__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--card-colour);
+}
+
+.card__title {
+  color: var(--text-strong);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* "32hrs" */
+.card__current {
+  color: var(--text-strong);
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+/* "Last Week - 36hrs" */
+.card__previous {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Shown instead of the cards when data.json doesn't load. */
+.grid__message {
+  grid-column: 1 / -1;
+  padding: 20px;
+  border: 1px dashed var(--error);
+  border-radius: var(--radius);
+  color: var(--error);
+}
+
+.grid .card.work {
+  background: #888;
+}
+
+@media (min-width: 1024px) {
+  .card__current {
+    font-size: 56px;
+  }
+}

@@ -1,20 +1,22 @@
-import { getState, setState } from './state.js';
-import { render, renderGridMessage } from './render.js';
+// My Day: keep everything the screen shows in one object (state),
+// and draw the page from it with render(state).
+import { render, renderMessage } from './render.js';
 import { fetchActivities, fetchTodos } from './api.js';
 
-// Change the state, then redraw everything from it.
-function update(changes, reason) {
-  setState(changes, reason);
-  render(getState());
-}
+// Everything the screen shows comes from this one object.
+export const state = {
+  timeframe: 'weekly',
+  activities: [],
+  tasks: [],
+};
 
-// Switch the timeframe when Daily, Weekly or Monthly is clicked.
+// Daily, Weekly or Monthly was clicked: change the state, then draw again.
 function handleTimeframeClick(event) {
   const button = event.target.closest('[data-timeframe]');
   if (!button) return;
-  const timeframe = button.dataset.timeframe;
-  update({ timeframe }, `clicked ${button.textContent}`);
-  localStorage.setItem('prefs', { timeframe });
+  state.timeframe = button.dataset.timeframe;
+  render(state);
+  localStorage.setItem('prefs', { timeframe: state.timeframe });
 }
 
 // The timeframe picked last time, or weekly the first time.
@@ -28,21 +30,20 @@ function loadSavedTimeframe() {
 
 // Load today's tasks from DummyJSON.
 async function loadTasks() {
-  const tasks = await fetchTodos();
-  update({ tasks }, 'tasks loaded');
+  state.tasks = await fetchTodos();
+  render(state);
 }
 
-// Load the activities, give each one an id, and draw the first screen.
+// Draw the empty page, load data.json, then draw the cards.
 async function start() {
-  setState({ timeframe: loadSavedTimeframe() }, 'saved timeframe');
-  render(getState());
+  state.timeframe = loadSavedTimeframe();
+  render(state);
   loadTasks();
   try {
-    const data = await fetchActivities();
-    const activities = data.map((activity, index) => ({ id: index + 1, ...activity }));
-    update({ activities }, 'data.json loaded');
+    state.activities = await fetchActivities();
+    render(state);
   } catch (error) {
-    renderGridMessage(`Couldn't load data.json (${error.message}). Is Live Server running?`);
+    renderMessage(`Couldn't load data.json (${error.message}). Is Live Server running?`);
   }
 }
 

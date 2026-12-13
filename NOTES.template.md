@@ -35,8 +35,8 @@ No questions: this part is the code. Commit your work.
 
 ## Part 4 — Talking to servers
 
-1. `fetch()` resolved, but the server answered `500`. Why does our `request()` helper
-   check `res.ok` instead of trusting `fetch()`?
+1. `fetch()` resolved, but the server answered `500`. Why does `fetchActivities()` in
+   `js/api.js` check `res.ok` instead of trusting `fetch()`?
 2. Before you click the button in `demos/event-loop.html`, write down the order you
    expect `1 sync`, `2 sync`, `3 microtask` and `4 timeout` to print. Were you right?
    Why does the microtask beat the timeout?
