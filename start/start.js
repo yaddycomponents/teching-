@@ -1,4 +1,4 @@
-// How a browser draws a page: nine steps from typing an address to pixels, then
+// How a browser draws a page: ten steps from typing an address to pixels, then
 // "Hello, World" and an Enter button that leads into the studio.
 // Every scene builds itself on a 1000×560 stage that scales to fit the window.
 // The look is a real Chrome window with DevTools docked, on Untitled UI tokens.
@@ -144,6 +144,15 @@ const SCENES = [
     title: 'DOM + CSSOM = render tree',
     text: 'Only what will be drawn. <code>&lt;head&gt;</code> and everything in it is left out, and so is anything with <code>display: none</code>. It’s still in the DOM, it just isn’t drawn.',
     run: sceneRenderTree,
+  },
+  {
+    id: 'box',
+    after: () => devtools.elements.select('button'),
+    hood: ['padding', 'border', 'margin', 'box-sizing', 'Elements → Computed'],
+    rail: 'box model',
+    title: 'every element is a box',
+    text: 'Before anything can be placed, the browser needs each element’s size. Every element is a box in four layers, like a framed photo on a wall: the <b>photo</b> is the content, the <b>mat</b> is padding, the <b>frame</b> is the border, and the <b>bare wall</b> before the next frame is margin. <b>Try it:</b> drag the sliders.',
+    run: sceneBox,
   },
   {
     id: 'layout',
@@ -436,7 +445,7 @@ async function sceneIntro() {
   box.append(
     kicker,
     Object.assign(el('h2', 'intro__title'), { innerHTML: 'How a browser<br><em>draws a page</em>' }),
-    el('p', 'intro__sub', 'From typing an address to pixels on your screen, in nine steps, with DevTools open the whole way.'),
+    el('p', 'intro__sub', 'From typing an address to pixels on your screen, in ten steps, with DevTools open the whole way.'),
     actions,
   );
   scene.append(box);
@@ -770,6 +779,169 @@ async function sceneRenderTree() {
   note(scene, { x: 20, y: 290, w: 380, html: '<code>display: none</code> → not in the render tree.<br><code>visibility: hidden</code> → still takes up its space, just invisible.' });
 }
 
+// ── 07 · the box model ───────────────────────────────────
+
+// The four layers of a box. `photo` is the framed-photo part each one stands for.
+const BOX_PARTS = [
+  { key: 'content', photo: 'the photo', css: 'width × height' },
+  { key: 'padding', photo: 'the mat around it', css: 'padding' },
+  { key: 'border', photo: 'the frame', css: 'border' },
+  { key: 'margin', photo: 'bare wall to the next frame', css: 'margin' },
+];
+
+// Sliders for the CSS half: name, range and the button's starting value.
+const BOX_SLIDERS = { padding: [0, 40, 12], border: [0, 12, 2], margin: [0, 40, 16] };
+
+// First a framed photo on a wall, each part named in turn. Then the same four layers
+// on the real button, with sliders, a Computed box diagram and live element.style.
+async function sceneBox() {
+  const { scene } = newScene();
+  devtools.show('elements', false);
+  devtools.elements.select('button');
+  devtools.elements.styles(null);
+
+  const wall = buildWall(scene);
+  const legend = place(el('div', 'bm-legend'), { x: 610, y: 40, w: 360 });
+  const rows = {};
+  for (const part of BOX_PARTS) {
+    const row = el('div', `bm-row bm-row--${part.key}`);
+    const swatch = el('span', `bm-swatch bm-swatch--${part.key}`);
+    const name = el('span', 'bm-row__name', part.key);
+    const photo = el('span', 'bm-row__photo', part.photo);
+    const control = el('span', 'bm-row__control');
+    row.append(swatch, name, photo, control);
+    row.addEventListener('pointerenter', () => scene.dataset.lit = part.key);
+    row.addEventListener('pointerleave', () => delete scene.dataset.lit);
+    legend.append(row);
+    rows[part.key] = row;
+  }
+  scene.append(legend);
+
+  // 1 · the analogy: name each part of the framed photo.
+  await wait(700);
+  for (const part of BOX_PARTS) {
+    rows[part.key].classList.add('is-shown');
+    scene.dataset.lit = part.key;
+    await wait(1500);
+  }
+  delete scene.dataset.lit;
+  await wait(600);
+
+  // 2 · the same layers on the button from hello.html.
+  wall.classList.add('is-out');
+  const page = buildBoxPage(scene);
+  const diagram = buildComputed(scene);
+  const total = place(el('p', 'bm-total'), { x: 610, y: 470 });
+  scene.append(total);
+  legend.classList.add('is-css');
+
+  const inputs = {};
+  const update = () => {
+    const v = Object.fromEntries(Object.entries(inputs).map(([k, input]) => [k, Number(input.value)]));
+    const pad = `${v.padding}px ${v.padding * 2}px`;
+    Object.assign(page.button.style, { padding: pad, borderWidth: `${v.border}px` });
+    page.margin.style.padding = `${v.margin}px`;
+    for (const [k, input] of Object.entries(inputs)) input.nextElementSibling.textContent = k === 'padding' ? pad : `${v[k]}px`;
+    const content = page.content;
+    const w = content.offsetWidth;
+    const h = content.offsetHeight;
+    rows.content.querySelector('.bm-row__control').textContent = `${w} × ${h}`;
+    diagram.set({ ...v, w, h });
+    const outer = w + 4 * v.padding + 2 * v.border;
+    total.innerHTML = `On screen: <b>${w}</b> + <b>${4 * v.padding}</b> padding + <b>${2 * v.border}</b> border = <b>${outer}px</b> wide, plus <b>${2 * v.margin}px</b> of margin.`;
+    devtools.elements.styles([
+      { selector: 'element.style', source: '', props: [['padding', pad], ['border-width', `${v.border}px`], ['margin', `${v.margin}px`]] },
+      { selector: 'button', source: 'hello.css:5', props: [['border', '2px solid #6941c6']] },
+      { selector: 'button', source: 'user agent stylesheet', props: [['padding', '1px 6px', true], ['margin', '0', true]] },
+    ]);
+  };
+  for (const [key, [min, max, value]] of Object.entries(BOX_SLIDERS)) {
+    const input = Object.assign(el('input'), { type: 'range', min, max, value });
+    input.setAttribute('aria-label', key);
+    input.addEventListener('input', () => {
+      pause();
+      update();
+    });
+    rows[key].querySelector('.bm-row__control').append(input, el('output'));
+    inputs[key] = input;
+  }
+  update();
+
+  // Show each slider at work once, unless someone grabs one first.
+  await wait(1400);
+  for (const [key, to] of [['padding', 32], ['padding', 12], ['border', 10], ['border', 2], ['margin', 40], ['margin', 16]]) {
+    if (!playing) return;
+    scene.dataset.lit = key;
+    await slide(inputs[key], to, 700, update);
+    await wait(350);
+  }
+  delete scene.dataset.lit;
+}
+
+// The wall with two framed photos: a big one we name, and its neighbour.
+function buildWall(scene) {
+  const wall = place(el('div', 'bm-wall'), { x: 40, y: 40, w: 540, h: 460 });
+  const frame = (big) => {
+    const margin = el('div', `bm-frame-margin${big ? ' is-main' : ''}`);
+    const border = el('div', 'bm-frame');
+    const mat = el('div', 'bm-mat');
+    const photo = el('div', 'bm-photo');
+    photo.append(el('span', 'bm-photo__sun'), el('span', 'bm-photo__hill'), el('span', 'bm-photo__hill bm-photo__hill--back'));
+    mat.append(photo);
+    border.append(mat);
+    margin.append(border);
+    return margin;
+  };
+  wall.append(frame(true), frame(false));
+  scene.append(wall);
+  return wall;
+}
+
+// hello.html again, zoomed in on the button: the line above it, and the line below.
+function buildBoxPage(scene) {
+  const page = place(el('div', 'bm-page'), { x: 40, y: 40, w: 540, h: 460 });
+  const margin = el('div', 'bm-margin');
+  const button = el('div', 'bm-button');
+  const content = el('span', 'bm-content', 'ENTER');
+  button.append(content);
+  margin.append(button);
+  page.append(el('p', 'bm-text', 'day 1 · how the web works'), margin, el('p', 'bm-text', 'the next element'));
+  scene.append(page);
+  return { page, margin, button, content };
+}
+
+// The box diagram from DevTools → Computed: four nested boxes with their sizes.
+function buildComputed(scene) {
+  const root = place(el('div', 'bm-computed'), { x: 610, y: 250, w: 360 });
+  const layers = {};
+  let parent = root;
+  for (const key of ['margin', 'border', 'padding']) {
+    const layer = el('div', `cd cd--${key}`);
+    layer.append(el('span', 'cd__name', key));
+    for (const side of ['t', 'r', 'b', 'l']) layer.append(el('span', `cd__n cd__n--${side}`));
+    parent.append(layer);
+    layers[key] = layer;
+    parent = layer;
+  }
+  const content = el('div', 'cd cd--content');
+  parent.append(content);
+  scene.append(root);
+
+  const sides = (layer, v, h = v) => {
+    const [t, r, b, l] = layer.querySelectorAll(':scope > .cd__n');
+    t.textContent = b.textContent = v || '–';
+    r.textContent = l.textContent = h || '–';
+  };
+  return {
+    set({ margin, border, padding, w, h }) {
+      sides(layers.margin, margin);
+      sides(layers.border, border);
+      sides(layers.padding, padding, padding * 2);
+      content.textContent = `${w} × ${h}`;
+    },
+  };
+}
+
 // ── 08 · layout ──────────────────────────────────────────
 
 // A real mini page with dashed boxes and their measured sizes. The slider changes
@@ -779,8 +951,9 @@ async function sceneLayout() {
   devtools.show('performance', false);
   devtools.perf.upTo('layout');
   const { screen, items } = mockScreen(scene);
+  screen.classList.add('is-layout');
   const control = place(el('label', 'width-control'), { x: 640, y: 120 });
-  const input = Object.assign(el('input'), { type: 'range', min: 300, max: 580, value: 580 });
+  const input = Object.assign(el('input'), { type: 'range', min: 200, max: 580, value: 580 });
   const out = el('output', '', '580px');
   control.append('width', input, out);
   scene.append(control);
@@ -798,7 +971,7 @@ async function sceneLayout() {
   note(scene, { x: 640, y: 170, w: 320, html: 'Each dashed box is one element. The browser computes its <b>x, y, width and height</b> from the CSS and the window size.<br><br>Text wraps → boxes get taller → everything below moves.' });
 
   await wait(1600);
-  for (const width of [480, 360, 300, 420, 580]) {
+  for (const width of [440, 300, 210, 380, 580]) {
     if (!playing) return;
     await slide(input, width, 600, measure);
     await wait(500);
