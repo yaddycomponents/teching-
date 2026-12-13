@@ -32,7 +32,10 @@
 
       <aside class="explorer" id="explorer">
         <h2 class="explorer__head">explorer</h2>
-        <p class="explorer__repo"><span class="chev">▾</span> day1-my-day</p>
+        <div class="explorer__projects" role="group" aria-label="Project">
+          <button type="button" data-project="my-day" aria-pressed="true">my-day</button>
+          <button type="button" data-project="todo" aria-pressed="false">todo</button>
+        </div>
         <ul class="tree" id="tree"></ul>
       </aside>
 
