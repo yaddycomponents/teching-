@@ -223,7 +223,14 @@ let removed = new Set(); // ids taken out by the last batch
 function buildDomTree(panel) {
   const toolbar = el('div', 'dt__toolbar');
   lastChange = el('code', 'tree__last', 'Waiting for JavaScript to change the page…');
-  toolbar.append(legend(), el('span', 'dt__sep'), lastChange);
+  toolbar.append(
+    el('span', 'dt__hint', 'Hide the first todo:'),
+    hideButton('visibility', 'hidden'),
+    hideButton('display', 'none'),
+    el('span', 'dt__sep'),
+    lastChange,
+    legend(),
+  );
 
   treeBox = el('div', 'tree');
   treeEdges = document.createElementNS(SVG, 'svg');
@@ -248,6 +255,34 @@ function buildDomTree(panel) {
     attributeFilter: ['class', 'style', 'disabled', 'aria-pressed', 'data-id'],
   });
   drawTree();
+}
+
+// "visibility: hidden" or "display: none" on the first todo. Press again to show it.
+// Watch the page (gap or no gap) and the tree (the <li> stays either way).
+const hideButtons = [];
+function hideButton(property, value) {
+  const button = el('button', 'dt__try', `${property}: ${value}`);
+  button.type = 'button';
+  button.setAttribute('aria-pressed', 'false');
+  button.addEventListener('click', () => {
+    const li = document.querySelector('#todo-list .todo');
+    if (!li) return;
+    const on = li.style[property] !== value;
+    li.style.visibility = '';
+    li.style.display = '';
+    if (on) li.style[property] = value;
+  });
+  hideButtons.push({ button, property, value });
+  return button;
+}
+
+// Light up the button whose style the first todo has now.
+function updateHideButtons() {
+  const li = document.querySelector('#todo-list .todo');
+  for (const { button, property, value } of hideButtons) {
+    button.setAttribute('aria-pressed', String(li?.style[property] === value));
+    button.disabled = !li;
+  }
 }
 
 function legend() {
@@ -357,6 +392,7 @@ function drawTree() {
   treeNodes.replaceChildren(...pills);
   shown = next;
   changed = new Set();
+  updateHideButtons();
 }
 
 function nodePill(node, isNew) {
@@ -400,9 +436,9 @@ function edgePath(parent, child) {
 // "display: none", "visibility: hidden" or "opacity: 0", if the element is hidden.
 function howHidden(element) {
   const style = getComputedStyle(element);
-  if (style.display === 'none') return 'display: none';
-  if (style.visibility === 'hidden') return 'visibility: hidden';
-  if (style.opacity === '0') return 'opacity: 0';
+  if (style.display === 'none') return 'display: none\nno box, no space';
+  if (style.visibility === 'hidden') return 'visibility: hidden\nkeeps its space';
+  if (style.opacity === '0') return 'opacity: 0\nstill clickable';
   return '';
 }
 
