@@ -48,14 +48,14 @@
 .dt__panel[hidden] { display: none; }
 
 /* toolbar */
-.dt__toolbar { display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 30px; padding: 0 8px; border-bottom: 1px solid #e0e0e0; }
+.dt__toolbar { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 30px; padding: 4px 8px; border-bottom: 1px solid #e0e0e0; }
 .dt__toolbar.is-offline { background: #fff8e1; }
 .dt__tool { padding: 2px 8px; border: 1px solid transparent; border-radius: 4px; background: none; color: #474747; font: inherit; cursor: pointer; }
 .dt__tool:hover { border-color: #dadce0; background: #f1f3f4; }
 .dt__select { padding: 2px 4px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; color: #1f1f1f; font: inherit; }
 .dt__sep { width: 1px; height: 16px; background: #e0e0e0; }
 .dt__summary { margin-left: auto; color: #5f6368; }
-.dt__hint { color: #5f6368; }
+.dt__hint { color: #5f6368; white-space: nowrap; }
 .dt__empty { margin: 16px; color: #80868b; }
 .dt__split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 38%); flex: 1; min-height: 0; }
 
@@ -107,6 +107,12 @@
 .tree__nodes { position: relative; }
 .tree__edge { fill: none; stroke: #d0d5dd; stroke-width: 1.5; }
 .tree__edge--js { stroke: #ef6820; }
+.dt__try { white-space: nowrap; }
+.tree__result { flex: 1 1 260px; color: #474747; font-size: 12px; }
+.tree__result.is-one { color: #067647; }
+.tree__result.is-all { color: #b54708; }
+.tree__result.is-reload { color: #b42318; }
+.tree__last { flex: 1 1 200px; }
 .tree__legend { display: flex; flex: none; gap: 6px; margin-left: auto; }
 .dt__try { padding: 2px 9px; border: 1px solid #d0d5dd; border-radius: 4px; background: #fff; color: #1f1f1f; font: 11.5px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; cursor: pointer; }
 .dt__try:hover { border-color: #7f56d9; }
