@@ -29,6 +29,7 @@
         <li>Right-click a bulb → <b>Inspect</b>.</li>
         <li>In Elements, open the <code>&lt;div class="bulbs"&gt;</code> of each column.</li>
         <li>Click one bulb and watch which <code>&lt;div&gt;</code>s flash purple: those are the ones the browser had to change.</li>
+        <li>Then try <b>All on</b> with a few bulbs already lit: who changes all 10, and who changes only the ones that were off?</li>
       </ol>
     </header>
 
@@ -37,6 +38,7 @@
         <h2>Vanilla: redraw everything</h2>
         <p class="column__sub">Throw away the list's HTML and write it all again.</p>
         <div class="bulbs"></div>
+        <button class="all" type="button">All on</button>
         <p class="meter" aria-live="polite">Click a bulb.</p>
         <pre class="code" data-src="bulbs/redraw.js"></pre>
       </section>
@@ -45,6 +47,7 @@
         <h2>Vanilla: change one by hand</h2>
         <p class="column__sub">Find the one div and change only it.</p>
         <div class="bulbs"></div>
+        <button class="all" type="button">All on</button>
         <p class="meter" aria-live="polite">Click a bulb.</p>
         <pre class="code" data-src="bulbs/by-hand.js"></pre>
       </section>
