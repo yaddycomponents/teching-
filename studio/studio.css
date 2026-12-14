@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .studio[data-layout='code'] .workbench { grid-template-columns: 46px auto minmax(0, 1fr) 0 0; }
-.studio[data-layout='browser'] .workbench { grid-template-columns: 46px 0 0 0 minmax(0, 1fr); }
+.studio[data-layout='browser'] .workbench { grid-template-columns: 46px minmax(0, 1fr); }
 .studio[data-layout='code'] .browser,
 .studio[data-layout='code'] .splitter,
 .studio[data-layout='browser'] .editor,
