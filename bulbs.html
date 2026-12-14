@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>10 bulbs: vanilla vs React</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="bulbs/bulbs.css">
+    <!-- React from a CDN, no build step: "react" below means this URL. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19.1.0",
+          "react-dom/client": "https://esm.sh/react-dom@19.1.0/client?deps=react@19.1.0"
+        }
+      }
+    </script>
+    <script type="module" src="bulbs/redraw.js"></script>
+    <script type="module" src="bulbs/by-hand.js"></script>
+    <script type="module" src="bulbs/react.js"></script>
+    <script type="module" src="bulbs/meter.js"></script>
+  </head>
+  <body>
+    <header class="intro">
+      <p class="intro__kicker">Day 2 · how much of the page changes?</p>
+      <h1>Flip one bulb. Count the divs.</h1>
+      <ol class="intro__steps">
+        <li>Right-click a bulb → <b>Inspect</b>.</li>
+        <li>In Elements, open the <code>&lt;div class="bulbs"&gt;</code> of each column.</li>
+        <li>Click one bulb and watch which <code>&lt;div&gt;</code>s flash purple: those are the ones the browser had to change.</li>
+      </ol>
+    </header>
+
+    <main class="columns">
+      <section class="column" id="redraw">
+        <h2>Vanilla: redraw everything</h2>
+        <p class="column__sub">Throw away the list's HTML and write it all again.</p>
+        <div class="bulbs"></div>
+        <p class="meter" aria-live="polite">Click a bulb.</p>
+        <pre class="code" data-src="bulbs/redraw.js"></pre>
+      </section>
+
+      <section class="column" id="by-hand">
+        <h2>Vanilla: change one by hand</h2>
+        <p class="column__sub">Find the one div and change only it.</p>
+        <div class="bulbs"></div>
+        <p class="meter" aria-live="polite">Click a bulb.</p>
+        <pre class="code" data-src="bulbs/by-hand.js"></pre>
+      </section>
+
+      <section class="column" id="react">
+        <h2>React</h2>
+        <p class="column__sub">Describe all 10 again; React changes only what's different.</p>
+        <div class="bulbs-root"></div>
+        <p class="meter" aria-live="polite">Click a bulb.</p>
+        <pre class="code" data-src="bulbs/react.js"></pre>
+      </section>
+    </main>
+  </body>
+</html>

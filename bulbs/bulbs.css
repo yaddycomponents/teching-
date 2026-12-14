@@ -1,0 +1,62 @@
+:root {
+  --gray-50: #f9fafb;
+  --gray-200: #eaecf0;
+  --gray-300: #d0d5dd;
+  --gray-500: #667085;
+  --gray-700: #344054;
+  --gray-900: #101828;
+  --brand-50: #f9f5ff;
+  --brand-200: #e9d7fe;
+  --brand-600: #7f56d9;
+  --brand-700: #6941c6;
+  --orange-50: #fffaeb;
+  --orange-700: #b54708;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 40px 32px 64px;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  font: 15px/1.5 Inter, system-ui, sans-serif;
+}
+
+.intro { max-width: 1180px; margin: 0 auto 28px; }
+.intro__kicker { margin: 0; color: var(--brand-700); font-size: 14px; font-weight: 600; }
+h1 { margin: 4px 0 12px; font-size: 32px; letter-spacing: -.02em; }
+.intro__steps { margin: 0; padding-left: 20px; color: var(--gray-700); }
+code { color: var(--brand-700); font: 13px ui-monospace, 'SF Mono', Menlo, monospace; }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; max-width: 1180px; margin: 0 auto; }
+.column { padding: 20px; border: 1px solid var(--gray-200); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(16 24 40 / .05); }
+h2 { margin: 0; font-size: 17px; }
+.column__sub { margin: 2px 0 16px; color: var(--gray-500); font-size: 14px; }
+
+.bulbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-width: 320px; }
+.bulb {
+  aspect-ratio: 1;
+  border: 1px solid var(--gray-300);
+  border-radius: 50%;
+  background: var(--gray-50);
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s, border-color .2s;
+}
+.bulb:hover { border-color: var(--brand-600); }
+.bulb.is-on { border-color: var(--brand-600); background: var(--brand-600); box-shadow: 0 0 0 6px var(--brand-200); }
+
+.meter { min-height: 44px; margin: 16px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--brand-50); color: var(--brand-700); font-size: 14px; font-weight: 500; }
+.meter.is-many { background: var(--orange-50); color: var(--orange-700); }
+
+.code {
+  margin: 14px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--gray-50);
+  color: var(--gray-700);
+  font: 12px/1.55 ui-monospace, 'SF Mono', Menlo, monospace;
+  white-space: pre;
+}
