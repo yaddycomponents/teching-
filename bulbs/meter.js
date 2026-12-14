@@ -17,9 +17,11 @@ for (const column of document.querySelectorAll('.column')) {
 
   new MutationObserver((records) => {
     for (const record of records) {
-      if (record.type === 'attributes') changed.add(record.target);
-      added += [...record.addedNodes].filter((node) => node.nodeType === 1).length;
-      removed += [...record.removedNodes].filter((node) => node.nodeType === 1).length;
+      // Count bulbs only, not the button's label.
+      const isBulb = (node) => node.nodeType === 1 && node.classList.contains('bulb');
+      if (record.type === 'attributes' && isBulb(record.target)) changed.add(record.target);
+      added += [...record.addedNodes].filter(isBulb).length;
+      removed += [...record.removedNodes].filter(isBulb).length;
     }
     report();
   }).observe(column.querySelector('.bulbs, .bulbs-root'), { subtree: true, childList: true, attributes: true });
@@ -39,7 +41,10 @@ for (const column of document.querySelectorAll('.column')) {
     let text = parts.join(', ');
     if (column.id === 'react') {
       const ran = renders.count - rendersBefore;
-      if (ran > 0 && !added) text = `${ran} Bulb() components ran, but only ${text} in the DOM`;
+      const only = changed.size < ran ? 'but only ' : 'and ';
+      if (ran > 0 && !added) text = `${ran} Bulb() components ran, ${only}${text} in the DOM`;
+    } else if (column.id === 'by-hand' && changed.size > 1 && changed.size < 10) {
+      text += ': only the ones that were different';
     }
     meter.textContent = text;
     meter.classList.toggle('is-many', added + changed.size > 1);

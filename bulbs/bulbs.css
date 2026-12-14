@@ -46,6 +46,20 @@ h2 { margin: 0; font-size: 17px; }
 .bulb:hover { border-color: var(--brand-600); }
 .bulb.is-on { border-color: var(--brand-600); background: var(--brand-600); box-shadow: 0 0 0 6px var(--brand-200); }
 
+.all {
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / .05);
+  color: var(--gray-700);
+  font: 600 14px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.all:hover { background: var(--gray-50); }
+.all:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
+
 .meter { min-height: 44px; margin: 16px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--brand-50); color: var(--brand-700); font-size: 14px; font-weight: 500; }
 .meter.is-many { background: var(--orange-50); color: var(--orange-700); }
 
