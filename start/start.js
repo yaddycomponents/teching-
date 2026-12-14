@@ -1,4 +1,5 @@
-// How a browser draws a page: ten steps from typing an address to pixels, then
+// How a browser draws a page: first the real hello.html and what it looks like,
+// then ten steps from typing an address to pixels, then
 // "Hello, World" and an Enter button that leads into the studio.
 // Every scene builds itself on a 1000×560 stage that scales to fit the window.
 // The look is a real Chrome window with DevTools docked, on Untitled UI tokens.
@@ -75,6 +76,12 @@ const SCENES = [
     title: 'how a browser draws a page',
     text: '',
     run: sceneIntro,
+  },
+  {
+    id: 'hello',
+    title: 'this is our page',
+    text: '',
+    run: sceneHello,
   },
   {
     id: 'address',
@@ -450,6 +457,48 @@ async function sceneIntro() {
   );
   scene.append(box);
   start.focus({ preventScroll: true });
+  return 'wait';
+}
+
+// ── the page itself ──────────────────────────────────────
+
+// Before the steps: the real hello.html, as text and as the browser draws it.
+// The rest of the walkthrough is how one becomes the other.
+async function sceneHello() {
+  const { scene } = newScene();
+  const box = el('div', 'hello');
+  box.append(el('p', 'hello__kicker', 'Meet the page'), el('h2', 'hello__title', 'This is hello.html'));
+
+  const pair = el('div', 'hello__pair');
+  const { panel } = codePanel({ x: 0, y: 0, w: 420, h: 330, title: 'hello.html', meta: '12 lines of text', lines: HTML_SRC, lang: 'html' });
+  panel.classList.add('hello__code');
+
+  const arrow = el('div', 'hello__arrow', 'the browser draws it');
+
+  const page = el('figure', 'hello__page');
+  const bar = el('div', 'hello__bar');
+  bar.append(el('span', 'hello__dots'), el('span', 'hello__url', PAGE_URL));
+  const frame = el('iframe', 'hello__frame');
+  frame.src = 'hello.html';
+  frame.title = 'hello.html, rendered';
+  page.append(bar, frame);
+  pair.append(panel, arrow, page);
+
+  const files = el('p', 'hello__files');
+  files.innerHTML = 'Plus <code>hello.css</code> for the looks and <code>hello.js</code> for the button. Notice: the secret note isn’t drawn, and the button isn’t in the HTML at all.';
+
+  const actions = el('div', 'intro__actions');
+  const open = el('a', 'btn-secondary', 'Open it in a new tab');
+  open.href = 'hello.html';
+  open.target = '_blank';
+  const next = el('button', 'btn-primary', 'How does text become this? →');
+  next.type = 'button';
+  next.addEventListener('click', () => go(current + 1));
+  actions.append(open, next);
+
+  box.append(pair, files, actions);
+  scene.append(box);
+  next.focus({ preventScroll: true });
   return 'wait';
 }
 
@@ -1182,8 +1231,8 @@ function setLoading(on) {
 // The step number, title and explanation above the browser.
 function renderCaption(scene) {
   const index = SCENES.indexOf(scene);
-  const steps = SCENES.length - 2;
-  $('caption-step').textContent = scene.rail ? `Step ${index} of ${steps}` : '';
+  const steps = SCENES.filter((s) => s.rail);
+  $('caption-step').textContent = scene.rail ? `Step ${steps.indexOf(scene) + 1} of ${steps.length}` : '';
   $('caption-title').textContent = scene.title;
   $('caption-text').innerHTML = scene.text;
   $('count').textContent = `${String(index + 1).padStart(2, '0')} / ${SCENES.length} · ${scene.id}`;
@@ -1204,10 +1253,11 @@ function renderRail() {
   $('rail').replaceChildren(
     ...steps.map((scene) => {
       const index = SCENES.indexOf(scene);
+      const number = steps.indexOf(scene) + 1;
       const button = el('button', 'rail__step');
       button.type = 'button';
-      button.setAttribute('aria-label', `step ${index}: ${scene.rail}`);
-      button.append(el('span', '', `${String(index).padStart(2, '0')} ${scene.rail}`));
+      button.setAttribute('aria-label', `step ${number}: ${scene.rail}`);
+      button.append(el('span', '', `${String(number).padStart(2, '0')} ${scene.rail}`));
       button.classList.toggle('is-done', index < current);
       button.classList.toggle('is-current', index === current);
       button.addEventListener('click', () => {
